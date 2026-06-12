@@ -99,7 +99,10 @@ __version__ = "1.02"
 
 #=== IMPORTS ==================================================================
 import sys
-import ConfigParser
+try:
+    import configparser as ConfigParser
+except ImportError:
+    import ConfigParser
 import os, copy
 
 #=== VARIABLES GLOBALES =======================================================
@@ -203,7 +206,7 @@ class Parametre:
             # si la valeur est une chaîne (str ou unicode) et que le
             # paramètre est un booléen, conversion:
             if self.type == bool:
-                if isinstance(valeur, str) or isinstance(valeur, unicode):
+                if isinstance(valeur, str) or isinstance(valeur, str):
                     if valeur.strip().lower() in VALEURS_VRAIES:
                         self.valeur = True
                     elif valeur.strip().lower() in VALEURS_FAUSSES:
@@ -303,12 +306,12 @@ def lire_config (dico_parametres, config, section):
     else:
         # on crée un ConfigParser vide:
         cfg = ConfigParser.SafeConfigParser()
-        if isinstance(config, str) or isinstance(config, unicode):
+        if isinstance(config, str) or isinstance(config, str):
             # config est un nom de fichier
-            f = file(config, 'r')
+            f = open(config, 'r')
             cfg.readfp(f)
             f.close()
-        elif isinstance(config, file):
+        elif hasattr(config, "read"):
             # config est un fichier déjà ouvert
             cfg.readfp(config)
         else:
@@ -346,12 +349,12 @@ def lire_fichier(config, fichier):
     @param fichier: fichier à lire
     @type  fichier: nom de fichier ou objet file
     """
-    if isinstance(fichier, file):
+    if hasattr(fichier, "read"):
         # directement si c'est un objet file
         config.readfp(fichier)
     else:
         # sinon on ouvre le fichier
-        f = file(fichier)
+        f = open(fichier)
         config.readfp(f)
         f.close()
 
@@ -362,12 +365,12 @@ def ecrire_fichier(config, fichier):
     @param fichier: fichier à écrire
     @type  fichier: nom de fichier ou objet file
     """
-    if isinstance(fichier, file):
+    if hasattr(fichier, "read"):
         # directement si c'est un objet file (par exemple sys.stdout)
         config.write(fichier)
     else:
         # sinon on crée le fichier
-        f = file(fichier, "w")
+        f = open(fichier, "w")
         config.write(f)
         f.close()
 
@@ -375,99 +378,99 @@ def ecrire_fichier(config, fichier):
 #=== PROGRAMME PRINCIPAL (test) ===============================================
 
 if __name__ == "__main__":
-    print "-----------------------------"
-    print "TEST DU MODULE Parametres.py:"
-    print "-----------------------------"
-    print ""
+    print("-----------------------------")
+    print("TEST DU MODULE Parametres.py:")
+    print("-----------------------------")
+    print("")
 
     # fonction utiles uniquement pour les tests:
 
     def print_fichier(fichier):
         """Pour afficher un fichier à l'écran."""
-        f = file(fichier)
-        print f.read()
+        f = open(fichier)
+        print(f.read())
         f.close()
 
     # BOOLEEN :
     p1 = Parametre("p_bool", bool, nom="valeur booleenne",
                    description="Ceci est un parametre booleen.",
                    valeur_defaut=False)
-    print p1.debug()
+    print(p1.debug())
     p1.set(True)
-    print p1.debug()
+    print(p1.debug())
     p1.set("0")
-    print p1.debug()
-    print "test des valeurs bool:"
+    print(p1.debug())
+    print("test des valeurs bool:")
     for valeur in VALEURS_VRAIES:
         p1.set(valeur)
         if p1.valeur == True:
-            print "%s: OK" % valeur
+            print("%s: OK" % valeur)
         else:
-            print "%s: NOK !" % valeur
-            print p1.debug()
+            print("%s: NOK !" % valeur)
+            print(p1.debug())
     for valeur in VALEURS_FAUSSES:
         p1.set(valeur)
         if p1.valeur == False:
-            print "%s: OK" % valeur
+            print("%s: OK" % valeur)
         else:
-            print "%s: NOK !" % valeur
-            print p1.debug()
-    print "-----------------------------"
+            print("%s: NOK !" % valeur)
+            print(p1.debug())
+    print("-----------------------------")
 
     # ENTIER :
     p = Parametre("p_entier", int, nom="valeur entiere",
                    description="Ceci est un parametre entier.",
                    valeur_defaut=0)
-    print p.debug()
+    print(p.debug())
     p.set(17)
-    print p.debug()
+    print(p.debug())
     p.set("254")
-    print p.debug()
+    print(p.debug())
     p.set(True)
-    print p.debug()
-    print "-----------------------------"
+    print(p.debug())
+    print("-----------------------------")
 
     # CHAINE :
     p = Parametre("p_chaine", str, nom="valeur chaine",
                    description="Ceci est un parametre chaine.",
                    valeur_defaut="(vide)")
-    print p.debug()
+    print(p.debug())
     p.set("ceci est une chaine")
-    print p.debug()
+    print(p.debug())
     p.set(1789)
-    print p.debug()
+    print(p.debug())
     p.set(True)
-    print p.debug()
+    print(p.debug())
 
-    print "-----------------------------"
-    print "test de dictionnaires de parametres:"
+    print("-----------------------------")
+    print("test de dictionnaires de parametres:")
     params = {}
     Parametre("p_bool", bool, valeur_defaut=False).ajouter(params)
     Parametre("p_int", int, valeur_defaut=0).ajouter(params)
     Parametre("p_str", str, valeur_defaut="").ajouter(params)
-    print "parametres avant:"
+    print("parametres avant:")
     for param in params:
-        print params[param].debug()
-    print ""
+        print(params[param].debug())
+    print("")
     params2 = {}
     Parametre("p_bool", bool, valeur_defaut=True).ajouter(params2)
     Parametre("p_int", int, valeur_defaut=1).ajouter(params2)
     Parametre("p_str2", str, valeur_defaut="toto").ajouter(params2)
     importer(params, params2)
-    print "parametres apres:"
+    print("parametres apres:")
     for param in params:
-        print params[param].debug()
-    print ""
-    print ""
+        print(params[param].debug())
+    print("")
+    print("")
     params2 = {"p_bool":False, "p_int":17, "p_str":"titi"}
     importer(params, params2)
-    print "parametres apres 2:"
+    print("parametres apres 2:")
     for param in params:
-        print params[param].debug()
-    print ""
+        print(params[param].debug())
+    print("")
 
-    print "-----------------------------"
-    print "test de fichier de config:"
+    print("-----------------------------")
+    print("test de fichier de config:")
     cfg = ConfigParser.SafeConfigParser()
     ecrire_config(params, cfg, "section1")
     ecrire_fichier(cfg, "test.cfg")
@@ -476,8 +479,8 @@ if __name__ == "__main__":
     #params = {}
     lire_config(params, "test.cfg", "section1")
     for param in params:
-        print params[param].debug()
-    print ""
+        print(params[param].debug())
+    print("")
     ecrire_config(params, cfg, "section1")
     ecrire_fichier(cfg, "test.cfg")
     print_fichier("test.cfg")

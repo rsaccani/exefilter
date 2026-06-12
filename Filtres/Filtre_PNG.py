@@ -84,8 +84,8 @@ __version__   = "1.02"
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat
-
+import Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 
@@ -127,7 +127,7 @@ class Filtre_PNG (Filtre.Filtre):
         """analyse le format du fichier, et retourne True s'il correspond
         au format recherché, False sinon."""
         debut = fichier.lire_debut()
-        if debut.startswith("\x89\x50\x4E\x47\x0D\x0A\x1A\x0A\x00\x00\x00\x0D\x49\x48\x44\x52"):
+        if debut.startswith(b"\x89\x50\x4E\x47\x0D\x0A\x1A\x0A\x00\x00\x00\x0D\x49\x48\x44\x52"):
             return True
 
     def nettoyer (self, fichier):

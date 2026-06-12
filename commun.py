@@ -101,15 +101,15 @@ __version__   = "1.06"
 try:
     from thirdparty.path.path import path
 except:
-    raise ImportError, "the path module is not installed: "\
-                       "see http://pypi.python.org/pypi/path.py"
+    raise ImportError("the path module is not installed: "
+                       "see http://pypi.python.org/pypi/path.py")
 
 # module plx pour ameliorer la portabilite
 try:
     import thirdparty.plx.plx as plx
 except:
-    raise ImportError, "the plx module is not installed: "\
-                        +"see http://www.decalage.info/python/plx/"
+    raise ImportError("the plx module is not installed: "
+                        +"see http://www.decalage.info/python/plx/")
 
 import tempfile, os
 import thirdparty.tempfilemgr.tempfilemgr as tempfilemgr
@@ -190,8 +190,8 @@ def debug_pause(texte=None):
     if MODE_DEBUG:
         if texte: debug(texte)
         #debug("Appuyer sur Entree pour continuer...")
-        print "Appuyer sur Entree pour continuer, ou Ctrl+C pour stopper..."
-        attente = raw_input()
+        print("Appuyer sur Entree pour continuer, ou Ctrl+C pour stopper...")
+        attente = input()
 
 
 #------------------------------------------------------------------------------
@@ -317,10 +317,10 @@ tempfilemgr.set_atexit_deleteall()
 # par exemple: python commun.py
 if __name__ == "__main__":
     #TODO: a tester sous Linux, MacOSX, BSD
-    print 'Tests du module "%s" :' % __file__
-    print ''
+    print('Tests du module "%s" :' % __file__)
+    print('')
     print_console('print_console avec accents: éèêëçà')
-    print ''
+    print('')
 
     plx._test_Popen_timer()
 

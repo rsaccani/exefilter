@@ -99,13 +99,20 @@ __version__ = "1.04"
 #=== IMPORTS ==================================================================
 
 # modules standards Python:
-import os, sys, urlparse, tempfile, codecs, traceback, HTMLParser
+import os, sys, tempfile, codecs, traceback
+from urllib.parse import urlparse as _urlparse_module
+import urllib.parse as urlparse
+try:
+    from html.parser import HTMLParser
+    import html.parser as HTMLParser_module
+except ImportError:
+    import HTMLParser
 
 # modules du projet:
 import commun
 from commun import *
 import Resultat, Conteneur
-import Filtre
+from . import Filtre
 import thirdparty.HTMLParser_PL.HTMLParser_PL as HTMLParser_PL
 
 
@@ -186,7 +193,7 @@ class HTML_META (HTMLParser_base):
                         if variables[0].strip() == "charset":
                             # s'il y avait déjà un charset, problème
                             if charset != "":
-                                raise ValueError, _(u"Double charset dans une balise META")
+                                raise ValueError(_(u"Double charset dans une balise META"))
                             charset = variables[1].strip()
                             Journal.debug(u'trouvé attribut content = "charset=%s"' % charset)
             elif nom_attr == "http-equiv" and val_attr == "content-type":
@@ -196,10 +203,10 @@ class HTML_META (HTMLParser_base):
         if http_equiv and charset != "":
             # si un encodage différent de charset était déjà spécifié, incohérence:
             if self.encodage_META != None and charset != self.encodage_META:
-                raise ValueError, _(u"Double encodage META incoherent.")
+                raise ValueError(_(u"Double encodage META incoherent."))
             # idem si l'encodage du BOM et celui de la balise META sont différents:
             elif self.encodage_BOM != None and charset != self.encodage_BOM:
-                raise ValueError, _(u"Encodages BOM et META incoherents.")
+                raise ValueError(_(u"Encodages BOM et META incoherents."))
             else:
                 self.encodage_META = charset
 
@@ -263,7 +270,7 @@ class HTML_Nettoyeur(HTMLParser_base):
                 nom_attr = attr[0]
                 val_attr = attr[1]
                 attr_brut = attr[2]
-                if nom_attr.lower().startswith("on"):
+                if nom_attr.lower().startswith(b"on"):
                     # Attribut à supprimer: on ne l'ajoute pas
                     # à la liste des attributs nettoyés.
                     # On note qu'au moins un attribut est supprimé
@@ -439,7 +446,7 @@ class Filtre_HTML (Filtre.Filtre):
         # Dans un premier temps on peut vérifier quand même la présence de
         # <HTML> au début: ... ou pas.
         #debut = fichier.lire_debut()
-        #if debut.startswith("<HTML>"):
+        #if debut.startswith(b"<HTML>"):
         return True
 
     def nettoyer (self, fichier):
@@ -474,13 +481,13 @@ class Filtre_HTML (Filtre.Filtre):
                 # on lit le bloc de données suivant
                 texte_source = fich_src.read(TAILLE_BUFFER)
             h.close()
-        except HTMLParser.HTMLParseError:
+        except Exception:  # HTMLParser.HTMLParseError removed in Python 3.5
             # erreur de syntaxe lors de l'analyse HTML:
             Journal.info2(_(u"Erreur lors de l'analyse des balises META"), exc_info=True)
             erreur = str(sys.exc_info()[1])
             return self.resultat_analyse_impossible(fichier,
                 raison=_(u"Syntaxe HTML incorrecte"), erreur=erreur)
-        except ValueError, UnicodeError:
+        except ValueError as UnicodeError:
             # si on obtient une de ces 2 erreurs, il s'agit de caractères
             # incorrects vis-à-vis de l'encodage, ou bien d'un double encodage
             # incohérent:
@@ -531,13 +538,13 @@ class Filtre_HTML (Filtre.Filtre):
                 # et on lit le bloc de données suivant
                 texte_source = fich_src.read(TAILLE_BUFFER)
             hn.close()
-        except HTMLParser.HTMLParseError:
+        except Exception:  # HTMLParser.HTMLParseError removed in Python 3.5
             # erreur de syntaxe lors de l'analyse HTML:
             Journal.info2(_(u"Erreur lors du nettoyage HTML"), exc_info=True)
             erreur = str(sys.exc_info()[1])
             return self.resultat_nettoyage_impossible(fichier,
                 raison=_(u"Syntaxe HTML incorrecte"), erreur=erreur)
-        except ValueError, UnicodeError:
+        except ValueError as UnicodeError:
             # si on obtient une de ces 2 erreurs, il s'agit de caractères
             # incorrects vis-à-vis de l'encodage, ou bien d'un double encodage
             # incohérent:
@@ -571,22 +578,22 @@ class Filtre_HTML (Filtre.Filtre):
 #---------------------
 # tests de certaines fonctions si le module est lancé directement et non importé:
 if __name__ == '__main__':
-    print "----------------------------------------------------------------------------"
-    print "Filtre HTML v%s du %s - %s" % (__version__, __date__, __author__)
-    print "----------------------------------------------------------------------------"
-    print ""
+    print("----------------------------------------------------------------------------")
+    print("Filtre HTML v%s du %s - %s" % (__version__, __date__, __author__))
+    print("----------------------------------------------------------------------------")
+    print("")
     if len(sys.argv) == 3:
-        fich_src  = file(sys.argv[1], 'rb')
-        fich_dest = file(sys.argv[2], 'wb')
+        fich_src  = open(sys.argv[1], 'rb')
+        fich_dest = open(sys.argv[2], 'wb')
         hn = HTML_Nettoyeur(fich_dest)
         hn.feed(fich_src.read())
         hn.close()
         fich_src.close()
         fich_dest.close()
         if hn.nettoyage:
-            print "Le fichier HTML a ete nettoye."
+            print("Le fichier HTML a ete nettoye.")
         else:
-            print "Le fichier HTML ne contenait pas d'elements actifs."
+            print("Le fichier HTML ne contenait pas d'elements actifs.")
     else:
-        print "usage: python Filtre_HTML.py <source.html> <dest.html>"
-        print ""
+        print("usage: python Filtre_HTML.py <source.html> <dest.html>")
+        print("")

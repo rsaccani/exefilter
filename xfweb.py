@@ -107,13 +107,13 @@ class CherryProxy_xf(cherryproxy.CherryProxy):
         elif exitcode == xf.EXITCODE_BLOCKED:
             # data should be blocked, return a 403 Forbidden response:
             self.set_response_forbidden(reason='Forbidden by policy')
-            print 'DATA:'
-            print self.resp.data
+            print('DATA:')
+            print(self.resp.data)
         elif exitcode == xf.EXITCODE_ERROR:
             # error during analysis, return a 403 Forbidden response:
             self.set_response(500, reason='Error during analysis')
-            print 'DATA:'
-            print self.resp.data
+            print('DATA:')
+            print(self.resp.data)
 
 
 cherryproxy.main(CherryProxy_xf)

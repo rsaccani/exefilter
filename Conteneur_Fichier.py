@@ -153,7 +153,7 @@ class Conteneur_Fichier (Conteneur_Repertoire.Conteneur_Repertoire):
         self.type = _(u"Fichier")
         # on sauve le nom de fichier:
         self.nom_fichier = path(nom_fichier).name
-        print self
+        print(self)
 
 
     def lister_fichiers (self):

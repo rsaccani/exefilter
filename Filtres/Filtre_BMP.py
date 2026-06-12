@@ -87,8 +87,8 @@ __version__ = "1.02"
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat
-
+import Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 
@@ -130,7 +130,7 @@ class Filtre_BMP (Filtre.Filtre):
         """analyse le format du fichier, et retourne True s'il correspond
         au format recherché, False sinon."""
         debut = fichier.lire_debut()
-        if debut.startswith("\x42\x4D"):
+        if debut.startswith(b"\x42\x4D"):
             return True
 
     def nettoyer (self, fichier):

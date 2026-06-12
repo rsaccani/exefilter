@@ -178,8 +178,8 @@ class Resultat:
         toutes les chaînes str en unicode."""
         # si raison est une chaîne, on la transforme en liste.
         # et si c'est une chaîne vide, la liste doit être vide:
-        if isinstance(raison, str) or isinstance(raison, unicode):
-            if raison == "":
+        if isinstance(raison, (str, bytes)):
+            if raison == "" or raison == b"":
                 raison = []
             else:
                 raison = [raison]
@@ -187,8 +187,8 @@ class Resultat:
         # (on suppose que c'est une liste, il faudrait peut-être le vérifier)
         for chaine in raison:
             # si c'est une chaîne str, on la tranforme de latin_1 en unicode:
-            if isinstance(chaine, str):
-                self.raison.append( unicode(chaine, 'latin_1') )
+            if isinstance(chaine, bytes):
+                self.raison.append( chaine.decode('latin_1') )
             else:
                 self.raison.append(chaine)
 

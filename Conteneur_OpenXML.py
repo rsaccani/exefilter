@@ -157,7 +157,7 @@ class Conteneur_OpenXML (Conteneur_Zip.Conteneur_Zip):
 ##                    # le deuxième argument permet l'affichage du fichier dans l'archive avec le
 ##                    # bon encodage de caractères
 ##                    # reconstruction de l'archive zip sans le répertoire temp
-##                    f = file(fichier.copie_temp(), 'rb')
+##                    f = open(fichier.copie_temp(), 'rb')
 ##                    zip_temp.writestr(fichier.zipinfo, f.read())
 ##                    f.close()
 ##                    #zip_temp.write(str_lat1(fichier._copie_temp) , str_oem(fichier.chemin) )

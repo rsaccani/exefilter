@@ -103,8 +103,16 @@ __version__   = "1.01"
 #=== IMPORTS ==================================================================
 
 # modules standards Python:
-import re, htmlentitydefs, sys, codecs
-from HTMLParser import HTMLParser, tagfind, attrfind
+import re, sys, codecs
+try:
+    import html.entities as htmlentitydefs
+except ImportError:
+    import htmlentitydefs
+from html.parser import HTMLParser
+try:
+    from html.parser import tagfind_tolerant as tagfind, attrfind_tolerant as attrfind
+except ImportError:
+    from html.parser import tagfind, attrfind
 
 
 #=== CONSTANTES ===============================================================

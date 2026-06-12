@@ -87,8 +87,8 @@ __version__ = "1.02"
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat
-
+import Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 
@@ -131,7 +131,7 @@ class Filtre_AVI (Filtre.Filtre):
         au format recherché, False sinon."""
 
         debut = fichier.lire_debut()
-        if debut.startswith("\x52\x49\x46\x46") and debut[8:11]==("\x41\x56\x49"):
+        if debut.startswith(b"\x52\x49\x46\x46") and debut[8:11]==(b"\x41\x56\x49"):
                 return True
 
     def nettoyer (self, fichier):

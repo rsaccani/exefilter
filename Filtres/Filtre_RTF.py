@@ -97,8 +97,8 @@ import thirdparty.RechercherRemplacer.RechercherRemplacer as RechercherRemplacer
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat, Parametres
-
+import Resultat, Parametres
+from . import Filtre
 #=== FONCTIONS ================================================================
 
 def _str2hexre (chaine):
@@ -118,7 +118,7 @@ def _str2hexre (chaine):
 
 # motif pour detecter et desactiver un objet OLE Package dans RTF:
 re_RTF_Package = _str2hexre('Package')
-remp_RTF_Package = binascii.hexlify('NoPackg')
+remp_RTF_Package = binascii.hexlify(b'NoPackg')
 motif_RTF = RechercherRemplacer.Motif(case_sensitive=False,
     regex=re_RTF_Package, remplacement=remp_RTF_Package)
 
@@ -178,7 +178,7 @@ class Filtre_RTF (Filtre.Filtre):
         """analyse le format du fichier, et retourne True s'il correspond
         au format recherché, False sinon."""
         debut = fichier.lire_debut()
-        if debut.startswith("{\\rtf"):
+        if debut.startswith(b"{\\rtf"):
             return True
 
     def nettoyer (self, fichier):

@@ -87,9 +87,8 @@ __version__ = "0.02"
 
 # modules du projet:
 from commun import *
-import Filtre_Zip
-import Filtre_XML
-
+from . import Filtre_Zip
+from . import Filtre_XML
 #=== CONSTANTES ===============================================================
 
 

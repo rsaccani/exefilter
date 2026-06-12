@@ -110,16 +110,14 @@ clamd_HOST='127.0.0.1'
 clamd_PORT=3310
 clamd_timeout = None    #[PL] default timeout for sockets: None = blocking operations
 
-# Eicar test string (encoded for skipping virus scanners)
-EICAR = 'WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5E'.decode('base64') \
-        +'QVJELUFOVElWSVJVUy1URVNU\nLUZJTEUhJEgrSCo=\n'.decode('base64')
-
-
 ############################################################################
 
 import socket
-import types
-import string
+import base64
+
+# Eicar test string (encoded for skipping virus scanners)
+EICAR = base64.b64decode('WDVPIVAlQEFQWzRcUFpYNTQoUF4pN0NDKTd9JEVJQ0FSLVNUQU5E') \
+        + base64.b64decode('QVJELUFOVElWSVJVUy1URVNU\nLUZJTEUhJEgrSCo=\n')
 
 ############################################################################
 
@@ -140,8 +138,8 @@ def init_unix_socket(filename="/var/run/clamd"):
     global clamd_PORT
     global clamd_SOCKET
 
-    if type(filename)!=types.StringType:
-        raise TypeError, 'filename should be a string not "%s"' % filename
+    if not isinstance(filename, str):
+        raise TypeError('filename should be a string not "%s"' % filename)
 
     use_socket = "UNIX"
     clamd_SOCKET = filename
@@ -171,11 +169,11 @@ def init_network_socket(host='127.0.0.1', port=3310, timeout=None):
     global clamd_SOCKET
     global clamd_timeout
 
-    if type(host)!=types.StringType:
-        raise TypeError, 'host should be a string not "%s"' % host
+    if not isinstance(host, str):
+        raise TypeError('host should be a string not "%s"' % host)
 
-    if type(port)!=types.IntType:
-        raise TypeError, 'port should be an integer not "%s"' % port
+    if not isinstance(port, int):
+        raise TypeError('port should be an integer not "%s"' % port)
 
     use_socket = "NET"
     clamd_HOST = host
@@ -207,17 +205,17 @@ def ping():
     s = __init_socket__()
 
     try:
-        s.send('PING')
-        result = s.recv(20000)
+        s.send(b'PING')
+        result = s.recv(20000).decode('utf-8', errors='replace')
         s.close()
     except:
-        raise ScanError, 'Could not ping clamd server'
+        raise ScanError('Could not ping clamd server')
 
 
     if result=='PONG\n':
         return True
     else:
-        raise ScanError, 'Could not ping clamd server'
+        raise ScanError('Could not ping clamd server')
 
 
 ############################################################################
@@ -238,8 +236,8 @@ def version():
 
     s = __init_socket__()
 
-    s.send('VERSION')
-    result = s.recv(20000).strip()
+    s.send(b'VERSION')
+    result = s.recv(20000).decode('utf-8', errors='replace').strip()
     s.close()
     return result
 
@@ -261,8 +259,8 @@ def reload():
 
     s = __init_socket__()
 
-    s.send('RELOAD')
-    result = s.recv(20000).strip()
+    s.send(b'RELOAD')
+    result = s.recv(20000).decode('utf-8', errors='replace').strip()
     s.close()
     return result
 
@@ -284,8 +282,8 @@ def shutdown():
 
     s = __init_socket__()
 
-    s.send('SHUTDOWN')
-    result = s.recv(20000)
+    s.send(b'SHUTDOWN')
+    s.recv(20000)
     s.close()
     return
 
@@ -315,16 +313,16 @@ def scan_file(file):
 
     s = __init_socket__()
 
-    s.send('SCAN %s' % file)
+    s.send(('SCAN %s' % file).encode())
     result='...'
     dr={}
     while result!='':
-        result = s.recv(20000)
+        result = s.recv(20000).decode('utf-8', errors='replace')
         if len(result)>0:
-            filenm = string.join(result.strip().split(':')[:-1])
+            filenm = ':'.join(result.strip().split(':')[:-1])
             virusname = result.strip().split(':')[-1].strip()
             if virusname[-5:]=='ERROR':
-                raise ScanError, virusname
+                raise ScanError(virusname)
             elif virusname[-5:]=='FOUND':
                 dr[filenm]=virusname[:-6]
     s.close()
@@ -357,16 +355,16 @@ def contscan_file(file):
 
     s = __init_socket__()
 
-    s.send('CONTSCAN %s' % file)
+    s.send(('CONTSCAN %s' % file).encode())
     result='...'
     dr={}
     while result!='':
-        result = s.recv(20000)
+        result = s.recv(20000).decode('utf-8', errors='replace')
         if len(result)>0:
-            filenm = string.join(result.strip().split(':')[:-1])
+            filenm = ':'.join(result.strip().split(':')[:-1])
             virusname = result.strip().split(':')[-1].strip()
             if virusname[-5:]=='ERROR':
-                raise ScanError, virusname
+                raise ScanError(virusname)
             elif virusname[-5:]=='FOUND':
                 dr[filenm]=virusname[:-6]
     s.close()
@@ -403,8 +401,8 @@ def scan_stream(buffer):
 
     s = __init_socket__()
 
-    s.send('STREAM')
-    port = int(s.recv(200).strip().split(' ')[1])
+    s.send(b'STREAM')
+    port = int(s.recv(200).decode('utf-8', errors='replace').strip().split(' ')[1])
     n=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     n.connect((clamd_HOST, port))
 
@@ -417,12 +415,12 @@ def scan_stream(buffer):
     result='...'
     dr={}
     while result!='':
-        result = s.recv(20000)
+        result = s.recv(20000).decode('utf-8', errors='replace')
         if len(result)>0:
             filenm = result.strip().split(':')[0]
             virusname = result.strip().split(':')[1].strip()
             if virusname[-5:]=='ERROR':
-                raise ScanError, virusname
+                raise ScanError(virusname)
             elif virusname!='OK':
                 dr[filenm]=virusname
     s.close()
@@ -453,7 +451,7 @@ def __init_socket__():
         try:
             s.connect(clamd_SOCKET)
         except socket.error:
-            raise ScanError, 'Could not reach clamd using unix socket (%s)' % (clamd_SOCKET)
+            raise ScanError('Could not reach clamd using unix socket (%s)' % (clamd_SOCKET))
     elif use_socket=="NET":
         s=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         #[PL] if a global timeout is defined, it is set for the socket
@@ -462,9 +460,9 @@ def __init_socket__():
         try:
             s.connect((clamd_HOST, clamd_PORT))
         except socket.error:
-            raise ScanError, 'Could not reach clamd using network (%s, %s)' % (clamd_HOST, clamd_PORT)
+            raise ScanError('Could not reach clamd using network (%s, %s)' % (clamd_HOST, clamd_PORT))
     else:
-        raise ScanError, 'Could not reach clamd : connexion not initialized'
+        raise ScanError('Could not reach clamd : connexion not initialized')
 
     return s
 

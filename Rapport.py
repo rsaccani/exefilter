@@ -210,7 +210,7 @@ def generer_rapport(nom_rapport, repertoire_src, repertoire_dest, version,
     # écriture du bandeau titre
     f.write(u'<table BORDER WIDTH="100%%" BGCOLOR="#FFFFCC"><tr><td><center><b>\n')
     f.write(_(u'Rapport ExeFilter v%(version)s') % {'version': version} + '\n<br>')
-    date = unicode(time.strftime("%c", time.localtime()), 'latin_1')
+    date = time.strftime("%c", time.localtime())
     f.write(_(u"généré le %(date)s sur la machine %(hostname)s par l'utilisateur %(user)s")\
         % {'date':date, 'hostname':hostname, 'user':username_withdomain})
     f.write("\n<br>")

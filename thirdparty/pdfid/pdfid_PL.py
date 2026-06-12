@@ -72,7 +72,7 @@ class cBinaryFile:
         if not inbyte:
             self.infile.close()
             return None
-        return ord(inbyte)
+        return inbyte if isinstance(inbyte, int) else ord(inbyte)
 
     def bytes(self, size):
         if size <= len(self.ungetted):
@@ -80,9 +80,9 @@ class cBinaryFile:
             del self.ungetted[0:size]
             return result
         inbytes = self.infile.read(size - len(self.ungetted))
-        if inbytes == '':
+        if inbytes == b'':
             self.infile.close()
-        result = self.ungetted + [ord(b) for b in inbytes]
+        result = self.ungetted + [b if isinstance(b, int) else ord(b) for b in inbytes]
         self.ungetted = []
         return result
 
@@ -182,7 +182,7 @@ class cEntropy:
             self.streamBucket[byte] -= 1
 
     def calc(self):
-        self.nonStreamBucket = map(operator.sub, self.allBucket, self.streamBucket)
+        self.nonStreamBucket = list(map(operator.sub, self.allBucket, self.streamBucket))
         allCount = sum(self.allBucket)
         streamCount = sum(self.streamBucket)
         nonStreamCount = sum(self.nonStreamBucket)
@@ -254,7 +254,7 @@ def HexcodeName2String(hexcodeName):
     return ''.join(map(Hexcode2String, hexcodeName))
 
 def SwapName(wordExact):
-    return map(SwapCase, wordExact)
+    return list(map(SwapCase, wordExact))
 
 def UpdateWords(word, wordExact, slash, words, hexcode, allNames, lastName,
     insideStream, oEntropy, fOut, active_keywords=ACTIVE_KEYWORDS):
@@ -280,12 +280,12 @@ def UpdateWords(word, wordExact, slash, words, hexcode, allNames, lastName,
         if fOut != None:
             if slash == '/' and '/' + word in active_keywords:
                 wordExactSwapped = HexcodeName2String(SwapName(wordExact))
-                fOut.write(wordExactSwapped)
+                fOut.write(wordExactSwapped.encode() if isinstance(wordExactSwapped, str) else wordExactSwapped)
                 #[PL] avoid print when imported as module
                 if __name__ == '__main__':
-                    print '/%s -> /%s' % (HexcodeName2String(wordExact), wordExactSwapped)
+                    print('/%s -> /%s' % (HexcodeName2String(wordExact), wordExactSwapped))
             else:
-                fOut.write(HexcodeName2String(wordExact))
+                fOut.write(HexcodeName2String(wordExact).encode() if isinstance(HexcodeName2String(wordExact), str) else HexcodeName2String(wordExact))
     return ('', [], False, lastName, insideStream)
 
 class cCVE_2009_3459:
@@ -390,7 +390,7 @@ def PDFiD(file, allNames=False, extraData=False, disarm=False, force=False,
                 output_file = pathfile + '.disarmed' + extension
             fOut = open(output_file, 'wb')
             for byteHeader in bytesHeader:
-                fOut.write(chr(byteHeader))
+                fOut.write(bytes([byteHeader]) if isinstance(byteHeader, int) else byteHeader.encode())
         else:
             fOut = None
         if oEntropy != None:
@@ -434,12 +434,12 @@ def PDFiD(file, allNames=False, extraData=False, disarm=False, force=False,
                         oBinaryFile.unget(d1)
                         (word, wordExact, hexcode, lastName, insideStream) = UpdateWords(word, wordExact, slash, words, hexcode, allNames, lastName, insideStream, oEntropy, fOut, active_keywords)
                         if disarm:
-                            fOut.write(char)
+                            fOut.write(char.encode("latin-1") if isinstance(char, str) else char)
                 else:
                     oBinaryFile.unget(d1)
                     (word, wordExact, hexcode, lastName, insideStream) = UpdateWords(word, wordExact, slash, words, hexcode, allNames, lastName, insideStream, oEntropy, fOut, active_keywords)
                     if disarm:
-                        fOut.write(char)
+                        fOut.write(char.encode("latin-1") if isinstance(char, str) else char)
             else:
                 oCVE_2009_3459.Check(lastName, word)
 
@@ -449,7 +449,7 @@ def PDFiD(file, allNames=False, extraData=False, disarm=False, force=False,
                 else:
                     slash = ''
                 if disarm:
-                    fOut.write(char)
+                    fOut.write(char.encode() if isinstance(char, str) else char)
 
             if oPDFDate != None and oPDFDate.parse(char) != None:
                 dates.append([oPDFDate.date, lastName])
@@ -536,8 +536,7 @@ def PDFiD(file, allNames=False, extraData=False, disarm=False, force=False,
     att.nodeValue = str(0)
     eleKeyword.setAttributeNode(att)
     if allNames:
-        keys = words.keys()
-        keys.sort()
+        keys = sorted(words.keys())
         for word in keys:
             if not word in keywords:
                 eleKeyword = xmlDoc.createElement('Keyword')
@@ -553,7 +552,7 @@ def PDFiD(file, allNames=False, extraData=False, disarm=False, force=False,
                 eleKeyword.setAttributeNode(att)
     eleDates = xmlDoc.createElement('Dates')
     xmlDoc.documentElement.appendChild(eleDates)
-    dates.sort(lambda x, y: cmp(x[0], y[0]))
+    dates.sort(key=lambda x: x[0])
     for date in dates:
         eleDate = xmlDoc.createElement('Date')
         eleDates.appendChild(eleDate)
@@ -607,9 +606,9 @@ def Scan(directory, allNames, extraData, disarm, force):
                 Scan(os.path.join(directory, entry), allNames, extraData, disarm, force)
         else:
             result = PDFiD2String(PDFiD(directory, allNames, extraData, disarm, force), force)
-            print result
+            print(result)
             logfile = open('PDFiD.log', 'a')
-            print >> logfile, result
+            logfile.write(result)
             logfile.close()
     except:
         pass
@@ -625,21 +624,21 @@ def Main():
 
     if len(args) == 0:
         if options.disarm:
-            print 'Option disarm not supported with stdin'
+            print('Option disarm not supported with stdin')
             options.disarm = False
-        print PDFiD2String(PDFiD('', options.all, options.extra, options.disarm, options.force), options.force)
+        print(PDFiD2String(PDFiD('', options.all, options.extra, options.disarm, options.force), options.force))
     elif len(args) == 1:
         if options.scan:
             Scan(args[0], options.all, options.extra, options.disarm, options.force)
         else:
-            print PDFiD2String(PDFiD(args[0], options.all, options.extra, options.disarm, options.force), options.force)
+            print(PDFiD2String(PDFiD(args[0], options.all, options.extra, options.disarm, options.force), options.force))
     else:
         oParser.print_help()
-        print ''
-        print '  %s' % __description__
-        print '  Source code put in the public domain by Didier Stevens, no Copyright'
-        print '  Use at your own risk'
-        print '  https://DidierStevens.com'
+        print('')
+        print('  %s' % __description__)
+        print('  Source code put in the public domain by Didier Stevens, no Copyright')
+        print('  Use at your own risk')
+        print('  https://DidierStevens.com')
         return
 
 if __name__ == '__main__':
