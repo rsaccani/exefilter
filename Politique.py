@@ -80,7 +80,10 @@ __version__   = "1.01"
 
 #=== IMPORTS ==================================================================
 import sys, codecs
-import ConfigParser
+try:
+    import configparser as ConfigParser
+except ImportError:
+    import ConfigParser
 import os
 
 # modules d'ExeFilter:
@@ -282,7 +285,7 @@ class Politique:
             '', '', '', ''), bgcolor='cyan'))
         # fonction pour comparer 2 noms de parametres afin de trier la liste:
         cmp_params = lambda p1,p2: cmp(p1.code.lower(), p2.code.lower())
-        for p in sorted(self.parametres.itervalues(), cmp=cmp_params):
+        for p in sorted(self.parametres.values(), cmp=cmp_params):
             t.rows.append(('<b>%s</b>' % p.code, p.nom, p.description, str(p), str(p.valeur_defaut)))
         # fonction pour comparer 2 noms de filtres afin de trier la liste:
         cmp_filtres = lambda f1,f2: cmp(f1.nom_classe.lower(), f2.nom_classe.lower())
@@ -290,7 +293,7 @@ class Politique:
             # row for section head:
             t.rows.append(HTML.TableRow(('<b>section [%s]</b>' % filtre.nom_classe,
                 '', '', '', ''), bgcolor='cyan'))
-            for p in sorted(filtre.parametres.itervalues(), cmp=cmp_params):
+            for p in sorted(filtre.parametres.values(), cmp=cmp_params):
                 t.rows.append(('<b>%s</b>' % p.code, p.nom, p.description, str(p), str(p.valeur_defaut)))
         f = open(nom_fichier_html, "w")
         f.write('<FONT FACE="Arial, sans-serif">\n')
@@ -313,7 +316,7 @@ class Politique:
 ##        f.write('</tr>')
 ##        # fonction pour comparer 2 noms de parametres afin de trier la liste:
 ##        cmp_params = lambda p1,p2: cmp(p1.code.lower(), p2.code.lower())
-##        for p in sorted(self.parametres.itervalues(), cmp=cmp_params):
+##        for p in sorted(self.parametres.values(), cmp=cmp_params):
 ##            f.write('<tr BGCOLOR="#FFFFFF">')
 ##            f.write(u'<td><b>%s</b></td>' % p.code)
 ##            f.write(u'<td>%s</td>' % unistr(p.nom))
@@ -327,7 +330,7 @@ class Politique:
 ##            f.write('<tr BGCOLOR="#FFFF00">')
 ##            f.write('<td><center><b>section [%s]</b></center></td>' % filtre.nom_classe)
 ##            f.write('</tr>')
-##            for p in sorted(filtre.parametres.itervalues(), cmp=cmp_params):
+##            for p in sorted(filtre.parametres.values(), cmp=cmp_params):
 ##                f.write('<tr BGCOLOR="#FFFFFF">')
 ##                f.write(u'<td><b>%s</b></td>' % p.code)
 ##                f.write(u'<td>%s</td>' % unistr(p.nom))
@@ -343,70 +346,70 @@ class Politique:
 #=== PROGRAMME PRINCIPAL (test) ===============================================
 
 if __name__ == "__main__":
-    print "-----------------------------"
-    print "TEST DU MODULE Politique.py:"
-    print "-----------------------------"
-    print ""
+    print("-----------------------------")
+    print("TEST DU MODULE Politique.py:")
+    print("-----------------------------")
+    print("")
 
-    print "creation d'une config de test avec rep_temp=TEST."
+    print("creation d'une config de test avec rep_temp=TEST.")
     c = ConfigParser.SafeConfigParser()
     c.add_section(SECTION_EXEFILTER)
     c.set(SECTION_EXEFILTER, "rep_temp", "TEST")
 
-    print "creation d'une politique p avec cette config."
+    print("creation d'une politique p avec cette config.")
     p = Politique()
     p.ecrire_html("Politique.html")
     p.lire_config(c)
 
-    print "ecriture de cette politique p dans un fichier:"
+    print("ecriture de cette politique p dans un fichier:")
     p.ecrire_fichier("test_Politique.cfg")
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
     import sys
     p.ecrire_fichier(sys.stdout)
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
 
-    print "creation d'une politique p2 en lisant le fichier de config."
+    print("creation d'une politique p2 en lisant le fichier de config.")
     p2 = Politique("test_Politique.cfg")
     if p2.parametres['rep_temp'].valeur == 'TEST':
-        print "OK, le parametre modifie a ete pris en compte."
+        print("OK, le parametre modifie a ete pris en compte.")
     else:
-        print "NOK, le parametre modifie n'a pas ete pris en compte !"
+        print("NOK, le parametre modifie n'a pas ete pris en compte !")
 
-    print "creation d'une politique p3 sans lire le fichier de config."
+    print("creation d'une politique p3 sans lire le fichier de config.")
     p3 = Politique()
     p3.ecrire_fichier(sys.stdout)
     if p3.parametres['rep_temp'].valeur == 'TEST':
-        print "NOK, le parametre modifie dans p2 a ete conserve !"
+        print("NOK, le parametre modifie dans p2 a ete conserve !")
     else:
-        print "OK, on a bien tous les parametres par defaut."
+        print("OK, on a bien tous les parametres par defaut.")
 
-    print "modif de la politique p3 pour ajouter parametre specifique_utilisateur"
-    print "a certains filtres."
+    print("modif de la politique p3 pour ajouter parametre specifique_utilisateur")
+    print("a certains filtres.")
     for filtre in p3.filtres:
         # on sélectionne les filtres Microsoft:
         if "MS" in filtre.nom:
             p = Parametres.Parametre("specifique_utilisateur", bool, valeur_defaut=True)
             p.ajouter(filtre.parametres)
-    print "Parametres globaux uniquement:"
-    print "-------------------------------------------------"
+    print("Parametres globaux uniquement:")
+    print("-------------------------------------------------")
     p3.ecrire_fichier(sys.stdout, params_filtres=False)
-    print "-------------------------------------------------"
-    print "Parametres filtres uniquement:"
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
+    print("Parametres filtres uniquement:")
+    print("-------------------------------------------------")
     p3.ecrire_fichier(sys.stdout, params_globaux=False)
-    print "-------------------------------------------------"
-    print "Parametres filtres specifique_utilisateur uniquement:"
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
+    print("Parametres filtres specifique_utilisateur uniquement:")
+    print("-------------------------------------------------")
     p3.ecrire_fichier(sys.stdout, params_globaux=False,
         selection_filtres="specifique_utilisateur")
-    print "-------------------------------------------------"
-    print "Parametres tous filtres format_autorise uniquement:"
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
+    print("Parametres tous filtres format_autorise uniquement:")
+    print("-------------------------------------------------")
     p3.ecrire_fichier(sys.stdout, params_globaux=False,
         selection_parametres=["format_autorise"])
-    print "---------------------------------------------------------"
-    print "Parametres filtres format_autorise=False uniquement:"
-    print "---------------------------------------------------------"
+    print("---------------------------------------------------------")
+    print("Parametres filtres format_autorise=False uniquement:")
+    print("---------------------------------------------------------")
     # on interdit les filtres PDF et JPEG
     for filtre in p3.filtres:
         if filtre.nom in ["Document PDF", "Fichier Image JPEG"]:
@@ -415,7 +418,7 @@ if __name__ == "__main__":
     p3.ecrire_fichier(sys.stdout, params_globaux=False,
         selection_filtres=("format_autorise", False),
         selection_parametres=["format_autorise"])
-    print "-------------------------------------------------"
+    print("-------------------------------------------------")
 
     import os
     os.remove("test_Politique.cfg")

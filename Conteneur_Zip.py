@@ -114,7 +114,7 @@ ATTRIB_NORMAL    = 128  # à quoi sert cet attribut ??
 
 # permissions Unix, décalées de 16 bits dans les fichiers zip: cf. aide du
 # module stat, et code source de zipfile.py...
-ATTRIB_DIR_UNIX = stat.S_IFDIR << 16L
+ATTRIB_DIR_UNIX = stat.S_IFDIR << 16
 
 
 #=== CLASSES ==================================================================
@@ -186,7 +186,7 @@ class Conteneur_Zip (Conteneur.Conteneur):
                 # on convertit le nom de fichier en unicode en utilisant le
                 # codec "cp850", car dans un zip les noms de fichiers sont
                 # au format OEM (MS-DOS): sinon erreur en cas d'accents
-                nom_fichier = unicode(zipinfo.filename, 'cp850')
+                nom_fichier = zipinfo.filename if isinstance(zipinfo.filename, str) else zipinfo.filename.decode('cp850')
                 Journal.info2(_(u"- fichier: %s") % nom_fichier)
                 Journal.info2(
                     "  zipinfo: flag_bits = %d, internal_attr = %d, external_attr = %d"
@@ -237,9 +237,9 @@ class Conteneur_Zip (Conteneur.Conteneur):
         # droit en écriture sur le répertoire temporaire pour suppression
 ##      os.chmod( path(fichier_temp).abspath().normpath(), stat.S_IRWXU )
 
-        f = file(fichier_temp, 'wb')
+        f = open(fichier_temp, 'wb')
         # ici on encode le nom de fichier en OEM (cp850) car c'est le format interne zip
-        f.write(self.zip.read(fichier.chemin.encode('cp850')))
+        f.write(self.zip.read(fichier.chemin))
         f.close()
         return fichier_temp
 
@@ -287,7 +287,7 @@ class Conteneur_Zip (Conteneur.Conteneur):
                     # le deuxième argument permet l'affichage du fichier dans l'archive avec le
                     # bon encodage de caractères
                     # reconstruction de l'archive zip sans le répertoire temp
-                    f = file(fichier.copie_temp(), 'rb')
+                    f = open(fichier.copie_temp(), 'rb')
                     zip_temp.writestr(fichier.zipinfo, f.read())
                     f.close()
                     #zip_temp.write(str_lat1(fichier._copie_temp) , str_oem(fichier.chemin) )

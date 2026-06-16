@@ -92,15 +92,15 @@ except ImportError:
             # Python <2.5: standalone ElementTree install
             import elementtree.cElementTree as ET
         except ImportError:
-            raise ImportError, "lxml or ElementTree are not installed, "\
+            raise ImportError("lxml or ElementTree are not installed, "\
                 +"see http://codespeak.net/lxml "\
-                +"or http://effbot.org/zone/element-index.htm"
+                +"or http://effbot.org/zone/element-index.htm")
 
 
 # modules du projet:
 from commun import *
 import Resultat, Conteneur
-import Filtre
+from . import Filtre
 import thirdparty.RechercherRemplacer.RechercherRemplacer as RechercherRemplacer
 
 
@@ -203,8 +203,8 @@ class Filtre_XML (Filtre.Filtre):
 #---------------------
 # tests de certaines fonctions si le module est lancé directement et non importé:
 if __name__ == '__main__':
-    print "----------------------------------------------------------------------------"
-    print "Filtre XML v%s du %s - %s" % (__version__, __date__, __author__)
-    print "----------------------------------------------------------------------------"
-    print ""
+    print("----------------------------------------------------------------------------")
+    print("Filtre XML v%s du %s - %s" % (__version__, __date__, __author__))
+    print("----------------------------------------------------------------------------")
+    print("")
     #TODO: test XML parsing and cleaning

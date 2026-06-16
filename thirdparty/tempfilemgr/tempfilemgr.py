@@ -147,7 +147,10 @@ def newTempFile (suffix="", prefix=tempfile.template, dir=None, text=False):
     handle, filename = tempfile.mkstemp(suffix=suffix, prefix=prefix, dir=dir, text=text)
     _tempfiles.append(filename)
     # the OS-level file handle returned by mkstemp is converted to a file object
-    f = os.fdopen(handle, 'w')
+    # Python 3: open in binary mode by default so callers writing bytes don't fail;
+    # the 'text' parameter is kept for the rare callers that need text mode.
+    mode = 'w' if text else 'wb'
+    f = os.fdopen(handle, mode)
     return f, filename
 
 

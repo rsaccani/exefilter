@@ -540,15 +540,15 @@ class MainFrame(wx.Frame):
         self.Close(True)
 
     def load_policy(self, event): # wxGlade: MainFrame.<event_handler>
-        print "Event handler `load_policy' not implemented"
+        print("Event handler `load_policy' not implemented")
         event.Skip()
 
     def report_html(self, event): # wxGlade: MainFrame.<event_handler>
-        print "Event handler `report_html' not implemented"
+        print("Event handler `report_html' not implemented")
         event.Skip()
 
     def report_xml(self, event): # wxGlade: MainFrame.<event_handler>
-        print "Event handler `report_xml' not implemented"
+        print("Event handler `report_xml' not implemented")
         event.Skip()
 
     def display_doc(self, event): # wxGlade: MainFrame.<event_handler>

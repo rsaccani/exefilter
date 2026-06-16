@@ -92,8 +92,8 @@ import zipfile, sys
 
 # modules du projet:
 from commun import *
-import Filtre, Conteneur_Zip, Resultat
-
+import Conteneur_Zip, Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 

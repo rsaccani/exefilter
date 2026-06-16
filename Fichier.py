@@ -124,8 +124,8 @@ import Resultat, Journal, Rapport, Politique
 try:
     import thirdparty.pyclamd.pyclamd as pyclamd
 except:
-    raise ImportError, "missing pyclamd module: "\
-        "see http://www.decalage.info/en/python/pyclamd"
+    raise ImportError("missing pyclamd module: "
+        "see http://www.decalage.info/en/python/pyclamd")
 
 
 #=== CONSTANTES ===============================================================
@@ -193,7 +193,7 @@ class Fichier:
         # rapport au conteneur:
         if chemin_relatif_incorrect(nom_fichier):
             debug(_(u"chemin relatif incorrect: %s") % nom_fichier)
-            raise ValueError, _(u"Nom de fichier non relatif ou incorrect")
+            raise ValueError(_(u"Nom de fichier non relatif ou incorrect"))
         self.chemin = path(nom_fichier)
         # on construit le chemin absolu à partir de celui du conteneur:
         if conteneur.chemin_complet == "":
@@ -270,7 +270,7 @@ class Fichier:
         #       filtre peut l'avoir modifié depuis la 1ère lecture.
         #    On pourrait améliorer un peu les perfos en utilisant un
         #    flag qui indique si le fichier a été effectivement modifié.
-        f = file(self._copie_temp, 'rb')
+        f = open(self._copie_temp, 'rb')
         self.buffer_debut = f.read(TAILLE_BUFFER_DEBUT)
         f.close()
         return self.buffer_debut
@@ -555,8 +555,7 @@ class Fichier:
                     self)
         else:
             # pour l'instant seul F-Prot sous Windows est supporté:
-            raise NotImplementedError, \
-            u"fpscan: "+_(u"Antivirus non supporte ou implemente pour ce systeme.")
+            raise NotImplementedError(            u"fpscan: "+_(u"Antivirus non supporte ou implemente pour ce systeme."))
         return resultat
 
 
@@ -616,6 +615,5 @@ class Fichier:
                     self)
         else:
             # pour l'instant seul F-Prot sous Windows est supporté:
-            raise NotImplementedError, \
-            u"fpcmd: "+_(u"Antivirus non supporte ou implemente pour ce systeme.")
+            raise NotImplementedError(            u"fpcmd: "+_(u"Antivirus non supporte ou implemente pour ce systeme."))
         return resultat

@@ -172,6 +172,12 @@ class Motif:
         else:
             flags = re.IGNORECASE
         # on compile la regex pour de meilleures perfos
+        # In Python 3, if regex is bytes, remplacement must also be bytes
+        if isinstance(regex, bytes) and isinstance(remplacement, str):
+            remplacement = remplacement.encode('latin-1')
+            self.remplacement = remplacement
+        elif isinstance(regex, str) and isinstance(remplacement, bytes):
+            regex = regex.encode('latin-1')
         self.regex = re.compile(regex, flags)
 
     def rechercher_remplacer(self, chaine, controle_apres=True, taille_identique=True):
@@ -198,83 +204,83 @@ class Motif:
             # cf. aide re: retourne (new_string, number_of_subs_made).
             if taille_identique:
                 if len(chaine) != len(resultat):
-                    raise RuntimeError, "taille modifiee apres remplacement"
+                    raise RuntimeError("taille modifiee apres remplacement")
             if controle_apres:
                 if self.regex.search(resultat):
-                    raise RuntimeError, "motif toujours present apres remplacement"
+                    raise RuntimeError("motif toujours present apres remplacement")
             return resultat, nb_rempl
 
 
 #=== PROGRAMME PRINCIPAL (auto-test) ==========================================
 
 if __name__ == "__main__":
-    print "--------------------------------------"
-    print "TEST DU MODULE RechercherRemplacer.py:"
-    print "--------------------------------------"
-    print ""
-    print "1) test de la classe Motif"
-    print ""
+    print("--------------------------------------")
+    print("TEST DU MODULE RechercherRemplacer.py:")
+    print("--------------------------------------")
+    print("")
+    print("1) test de la classe Motif")
+    print("")
     c = '...Toto...tOTO...Titi...'
-    print "chaine: '%s'" % c
-    print "- recherche de 'Toto' sans remplacement, case sensitive:"
+    print("chaine: '%s'" % c)
+    print("- recherche de 'Toto' sans remplacement, case sensitive:")
     m = Motif(r"Toto")
-    print m.rechercher_remplacer(c)
-    print "- recherche de 'toto' sans remplacement, case INsensitive:"
+    print(m.rechercher_remplacer(c))
+    print("- recherche de 'toto' sans remplacement, case INsensitive:")
     mi = Motif(r"toto", case_sensitive=False)
-    print mi.rechercher_remplacer(c)
-    print "- recherche de 'Toto' AVEC remplacement, case sensitive:"
+    print(mi.rechercher_remplacer(c))
+    print("- recherche de 'Toto' AVEC remplacement, case sensitive:")
     mr = Motif(r"Toto", remplacement=r"Tata")
-    print mr.rechercher_remplacer(c)
-    print "- recherche de 'toto' AVEC remplacement, case INsensitive:"
+    print(mr.rechercher_remplacer(c))
+    print("- recherche de 'toto' AVEC remplacement, case INsensitive:")
     mri = Motif(r"toto", remplacement=r"tAtA", case_sensitive=False)
-    print mri.rechercher_remplacer(c)
+    print(mri.rechercher_remplacer(c))
 
-    print ""
-    print "Memes tests avec une chaine Unicode:"
+    print("")
+    print("Memes tests avec une chaine Unicode:")
     c = u'...Toto...tOTO...Titi...'
-    print "chaine: '%s'" % c
-    print "- recherche de 'Toto' sans remplacement, case sensitive:"
+    print("chaine: '%s'" % c)
+    print("- recherche de 'Toto' sans remplacement, case sensitive:")
     m = Motif(r"Toto")
-    print m.rechercher_remplacer(c)
-    print "- recherche de 'toto' sans remplacement, case INsensitive:"
+    print(m.rechercher_remplacer(c))
+    print("- recherche de 'toto' sans remplacement, case INsensitive:")
     mi = Motif(r"toto", case_sensitive=False)
-    print mi.rechercher_remplacer(c)
-    print "- recherche de 'Toto' AVEC remplacement, case sensitive:"
+    print(mi.rechercher_remplacer(c))
+    print("- recherche de 'Toto' AVEC remplacement, case sensitive:")
     mr = Motif(r"Toto", remplacement=r"Tata")
-    print mr.rechercher_remplacer(c)
-    print "- recherche de 'toto' AVEC remplacement, case INsensitive:"
+    print(mr.rechercher_remplacer(c))
+    print("- recherche de 'toto' AVEC remplacement, case INsensitive:")
     mri = Motif(r"toto", remplacement=r"tAtA", case_sensitive=False)
-    print mri.rechercher_remplacer(c)
+    print(mri.rechercher_remplacer(c))
 
-    print ""
-    print "test si une exception est bien levee en cas de controle apres remplacement positif:"
+    print("")
+    print("test si une exception est bien levee en cas de controle apres remplacement positif:")
     c = "abcdcd"
     motif = "abcd"
     rempl = "ab"
-    print "chaine: '%s'" % c
-    print "motif: '%s' remplace par '%s'" % (motif, rempl)
+    print("chaine: '%s'" % c)
+    print("motif: '%s' remplace par '%s'" % (motif, rempl))
     m = Motif(motif, remplacement=rempl)
     try:
         # on met taille_identique=False pour éviter de lever cette exception
-        print m.rechercher_remplacer(c, taille_identique=False)
-        print "NOK, pas d'exception !"
+        print(m.rechercher_remplacer(c, taille_identique=False))
+        print("NOK, pas d'exception !")
     except:
-        print "OK, exception levee."
+        print("OK, exception levee.")
 
-    print ""
-    print "test si une exception est bien levee en cas de taille differente apres remplacement:"
+    print("")
+    print("test si une exception est bien levee en cas de taille differente apres remplacement:")
     try:
         # on met controle_apres=False pour éviter de lever cette exception
-        print m.rechercher_remplacer(c, controle_apres=False)
-        print "NOK, pas d'exception !"
+        print(m.rechercher_remplacer(c, controle_apres=False))
+        print("NOK, pas d'exception !")
     except:
-        print "OK, exception levee."
+        print("OK, exception levee.")
 
-    print "----------------------------------------"
-    print ""
-    print "2) test de la fonction rechercherRemplacer"
-    print ""
-    print "Creation d'un fichier court"
+    print("----------------------------------------")
+    print("")
+    print("2) test de la fonction rechercherRemplacer")
+    print("")
+    print("Creation d'un fichier court")
     f = file("fich1_src.txt", "w")
     f.write('...abc...DEF...ABCdef...')
     f.close()
@@ -283,11 +289,11 @@ if __name__ == "__main__":
     m1 = Motif(r'abc', remplacement=r'xyz')
     m2 = Motif(r'def', remplacement=r'<<<', case_sensitive=False)
     n = rechercherRemplacer([m1, m2], fs, fd)
-    print "%d remplacements." % n
+    print("%d remplacements." % n)
     fs.close()
     fd.close()
 
-    print "Creation d'un fichier long, avec caracteres nuls"
+    print("Creation d'un fichier long, avec caracteres nuls")
     f = file("fich2_src.txt", "w")
     ligne = "." * 80 + "\n"
     motif1 = r"test\000"
@@ -300,7 +306,7 @@ if __name__ == "__main__":
     m1 = Motif(motif1, remplacement=r"TOTO\000", case_sensitive=False)
     m2 = Motif(motif2, remplacement=r"\000toto", case_sensitive=False)
     n = rechercherRemplacer([m1, m2], fs, fd)
-    print "%d remplacements." % n
+    print("%d remplacements." % n)
     fs.close()
     fd.close()
 

@@ -5,7 +5,7 @@ Example:
 from path import path
 d = path('/home/guido/bin')
 for f in d.files('*.py'):
-    f.chmod(0755)
+    f.chmod(0o755)
 
 This module requires Python 2.2 or later.
 
@@ -49,32 +49,18 @@ else:
     except ImportError:
         pwd = None
 
-# Pre-2.3 support.  Are unicode filenames supported?
+# In Python 3, str is already unicode
 _base = str
 _getcwd = os.getcwd
-try:
-    if os.path.supports_unicode_filenames:
-        _base = unicode
-        _getcwd = os.getcwdu
-except AttributeError:
-    pass
 
-# Pre-2.3 workaround for booleans
-try:
-    True, False
-except NameError:
-    True, False = 1, 0
-
-# Pre-2.3 workaround for basestring.
+# basestring doesn't exist in Python 3; str covers all text strings
 try:
     basestring
 except NameError:
-    basestring = (str, unicode)
+    basestring = str
 
-# Universal newline support
+# Universal newline support (Python 3 handles this by default)
 _textmode = 'r'
-if hasattr(file, 'newlines'):
-    _textmode = 'U'
 
 
 class TreeWalkWarning(Warning):
@@ -520,7 +506,7 @@ class path(_base):
 
     def open(self, mode='r'):
         """ Open this file.  Return a file object. """
-        return file(self, mode)
+        return open(self, mode)
 
     def bytes(self):
         """ Open this file, read all bytes, return them as a string. """
@@ -631,7 +617,7 @@ class path(_base):
         u'\x85', u'\r\x85', and u'\u2028'.
 
         (This is slightly different from when you open a file for
-        writing with fopen(filename, "w") in C or file(filename, 'w')
+        writing with fopen(filename, "w") in C or open(filename, 'w')
         in Python.)
 
 
@@ -886,10 +872,10 @@ class path(_base):
 
     # --- Create/delete operations on directories
 
-    def mkdir(self, mode=0777):
+    def mkdir(self, mode=0o777):
         os.mkdir(self, mode)
 
-    def makedirs(self, mode=0777):
+    def makedirs(self, mode=0o777):
         os.makedirs(self, mode)
 
     def rmdir(self):
@@ -905,7 +891,7 @@ class path(_base):
         """ Set the access/modified times of this file to the current time.
         Create the file if it does not exist.
         """
-        fd = os.open(self, os.O_WRONLY | os.O_CREAT, 0666)
+        fd = os.open(self, os.O_WRONLY | os.O_CREAT, 0o666)
         os.close(fd)
         os.utime(self, None)
 

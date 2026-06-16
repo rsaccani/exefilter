@@ -97,13 +97,14 @@ class PDF_Cleaner (object):
         # launch Ruby script with popen:
         # (using the ruby script path as working directory)
         self.pdfclean = Popen(['ruby', self.pdfclean_script],
-            stdin=PIPE, stdout=PIPE, stderr=STDOUT, cwd=self.pdfclean_path)
+            stdin=PIPE, stdout=PIPE, stderr=STDOUT, cwd=self.pdfclean_path,
+            text=True)
 ##        # go back to original dir:
 ##        os.chdir(original_dir)
         # check if pdfclean is alive:
         if self.pdfclean.poll() is not None:
             self.log.debug('slave has terminated.')
-            raise RuntimeError, 'Error while launching %s' % self.pdfclean_path
+            raise RuntimeError('Error while launching %s' % self.pdfclean_path)
         self._launched = True
 
 
@@ -157,7 +158,7 @@ class PDF_Cleaner (object):
         # check if an error occured:
         if error or FLAG_ERROR in result:
             self.log.debug('*** ERROR ***')
-            raise RuntimeError, 'Error while parsing PDF content'
+            raise RuntimeError('Error while parsing PDF content')
         # check if active content was found and cleaned or not:
         if FLAG_CLEANED in result:
             self.log.debug('Active content was found and cleaned.')
@@ -180,24 +181,19 @@ class PDF_Cleaner (object):
 #=== MAIN =====================================================================
 
 if __name__ == '__main__':
-    print __doc__
-    print ''
+    print(__doc__)
+    print('')
     # console logger with debug level:
     logging.basicConfig(level=logging.DEBUG,
                     format='%(levelname)-8s %(message)s')
 
-    # hack to change default encoding to Latin-1 instead of ASCII:
-    import sys
-    reload(sys)
-    sys.setdefaultencoding( 'latin-1' )
-
     pdfcleaner = PDF_Cleaner()
     while True:
         # read user input, expression to be evaluated:
-        infile = raw_input('Enter input PDF filename or exit:')
+        infile = input('Enter input PDF filename or exit:')
         if infile == 'exit':
             break
-        outfile = raw_input('Enter output PDF filename or exit:')
+        outfile = input('Enter output PDF filename or exit:')
         pdfcleaner.clean(infile, outfile)
 
 

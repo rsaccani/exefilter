@@ -11,7 +11,7 @@ URL du projet: U{http://www.decalage.info/exefilter}
 
 @organization: DGA/CELAR
 @author: U{Philippe Lagadec<mailto:philippe.lagadec(a)laposte.net>}
-@author: U{Arnaud Kerréneur<mailto:arnaud.kerreneur(a)dga.defense.gouv.fr>}
+@author: U{Arnaud Kerrï¿½neur<mailto:arnaud.kerreneur(a)dga.defense.gouv.fr>}
 @author: U{Tanguy Vinceleux<mailto:tanguy.vinceleux(a)dga.defense.gouv.fr>}
 
 @contact: U{Philippe Lagadec<mailto:philippe.lagadec(a)laposte.net>}
@@ -39,40 +39,40 @@ __version__ = "1.09"
 # Copyright NATO/NC3A 2008-2010 (PL changes after ExeFilter v1.1.0)
 # Auteurs:
 # - Philippe Lagadec (PL) - philippe.lagadec(a)laposte.net
-# - Arnaud Kerréneur (AK) - arnaud.kerreneur(a)dga.defense.gouv.fr
+# - Arnaud Kerrï¿½neur (AK) - arnaud.kerreneur(a)dga.defense.gouv.fr
 # - Tanguy Vinceleux (TV) - tanguy.vinceleux(a)dga.defense.gouv.fr
 #
-# Ce logiciel est régi par la licence CeCILL soumise au droit français et
+# Ce logiciel est rï¿½gi par la licence CeCILL soumise au droit franï¿½ais et
 # respectant les principes de diffusion des logiciels libres. Vous pouvez
 # utiliser, modifier et/ou redistribuer ce programme sous les conditions
-# de la licence CeCILL telle que diffusée par le CEA, le CNRS et l'INRIA
+# de la licence CeCILL telle que diffusï¿½e par le CEA, le CNRS et l'INRIA
 # sur le site "http://www.cecill.info". Une copie de cette licence est jointe
 # dans les fichiers Licence_CeCILL_V2-fr.html et Licence_CeCILL_V2-en.html.
 #
-# En contrepartie de l'accessibilité au code source et des droits de copie,
-# de modification et de redistribution accordés par cette licence, il n'est
-# offert aux utilisateurs qu'une garantie limitée.  Pour les mêmes raisons,
-# seule une responsabilité restreinte pèse sur l'auteur du programme,  le
-# titulaire des droits patrimoniaux et les concédants successifs.
+# En contrepartie de l'accessibilitï¿½ au code source et des droits de copie,
+# de modification et de redistribution accordï¿½s par cette licence, il n'est
+# offert aux utilisateurs qu'une garantie limitï¿½e.  Pour les mï¿½mes raisons,
+# seule une responsabilitï¿½ restreinte pï¿½se sur l'auteur du programme,  le
+# titulaire des droits patrimoniaux et les concï¿½dants successifs.
 #
-# A cet égard  l'attention de l'utilisateur est attirée sur les risques
-# associés au chargement,  à l'utilisation,  à la modification et/ou au
-# développement et à la reproduction du logiciel par l'utilisateur étant
-# donné sa spécificité de logiciel libre, qui peut le rendre complexe à
-# manipuler et qui le réserve donc à des développeurs et des professionnels
-# avertis possédant  des  connaissances  informatiques approfondies.  Les
-# utilisateurs sont donc invités à charger  et  tester  l'adéquation  du
-# logiciel à leurs besoins dans des conditions permettant d'assurer la
-# sécurité de leurs systèmes et ou de leurs données et, plus généralement,
-# à l'utiliser et l'exploiter dans les mêmes conditions de sécurité.
+# A cet ï¿½gard  l'attention de l'utilisateur est attirï¿½e sur les risques
+# associï¿½s au chargement,  ï¿½ l'utilisation,  ï¿½ la modification et/ou au
+# dï¿½veloppement et ï¿½ la reproduction du logiciel par l'utilisateur ï¿½tant
+# donnï¿½ sa spï¿½cificitï¿½ de logiciel libre, qui peut le rendre complexe ï¿½
+# manipuler et qui le rï¿½serve donc ï¿½ des dï¿½veloppeurs et des professionnels
+# avertis possï¿½dant  des  connaissances  informatiques approfondies.  Les
+# utilisateurs sont donc invitï¿½s ï¿½ charger  et  tester  l'adï¿½quation  du
+# logiciel ï¿½ leurs besoins dans des conditions permettant d'assurer la
+# sï¿½curitï¿½ de leurs systï¿½mes et ou de leurs donnï¿½es et, plus gï¿½nï¿½ralement,
+# ï¿½ l'utiliser et l'exploiter dans les mï¿½mes conditions de sï¿½curitï¿½.
 #
-# Le fait que vous puissiez accéder à cet en-tête signifie que vous avez
-# pris connaissance de la licence CeCILL, et que vous en avez accepté les
+# Le fait que vous puissiez accï¿½der ï¿½ cet en-tï¿½te signifie que vous avez
+# pris connaissance de la licence CeCILL, et que vous en avez acceptï¿½ les
 # termes.
 
 #------------------------------------------------------------------------------
 # HISTORIQUE:
-# 08/06/2005 v0.01 TV: - 1ère version
+# 08/06/2005 v0.01 TV: - 1ï¿½re version
 # 2005-2006  PL,TV,AK: - evolutions
 # 12/01/2007 v1.00 PL: - version 1.00 officielle
 # 2008-02-19 v1.01 PL: - licence CeCILL
@@ -136,11 +136,11 @@ class Filtre_PDF (Filtre.Filtre):
     """
     classe pour un filtre de fichiers PDF.
 
-    un objet Filtre sert à reconnaître le format d'un fichier et à
-    nettoyer le code éventuel qu'il contient. La classe Filtre_PDF
+    un objet Filtre sert ï¿½ reconnaï¿½tre le format d'un fichier et ï¿½
+    nettoyer le code ï¿½ventuel qu'il contient. La classe Filtre_PDF
     correspond aux fichiers images PDF.
 
-    @cvar nom: Le nom detaillé du filtre
+    @cvar nom: Le nom detaillï¿½ du filtre
     @cvar nom_code: nom de code du filtre
     @cvar extensions: liste des extensions de fichiers possibles
     @cvar format_conteneur: indique si c'est un format conteneur
@@ -156,18 +156,18 @@ class Filtre_PDF (Filtre.Filtre):
     extractible = False
     nettoyable = True
 
-    # date et version définies à partir de celles du module
+    # date et version dï¿½finies ï¿½ partir de celles du module
     date = __date__
     version = __version__
 
     def __init__ (self, politique, parametres=None):
         """Constructeur d'objet Filtre_PDF.
 
-        parametres: dictionnaire pour fixer les paramètres du filtre
+        parametres: dictionnaire pour fixer les paramï¿½tres du filtre
         """
         # on commence par appeler le constructeur de la classe de base
         Filtre.Filtre.__init__(self, politique, parametres)
-        # ensuite on ajoute les paramètres par défaut
+        # ensuite on ajoute les paramï¿½tres par dï¿½faut
         # Origami: disabled by default
         Parametres.Parametre(u"use_origami", bool,
             nom=u"Remove active content using Origami engine",
@@ -234,15 +234,15 @@ class Filtre_PDF (Filtre.Filtre):
     def reconnait_format(self, fichier):
         """
         analyse le format du fichier, et retourne True s'il correspond
-        au format recherché, False sinon.
+        au format recherchï¿½, False sinon.
         """
         debut = fichier.lire_debut()
-        # Un fichier PDF bien formé doit obligatoirement commencer par "%PDF-"
-        # (en fait Acrobat accepte jusqu'à 1019 caractères quelconques
+        # Un fichier PDF bien formï¿½ doit obligatoirement commencer par "%PDF-"
+        # (en fait Acrobat accepte jusqu'ï¿½ 1019 caractï¿½res quelconques
         # avant, mais ce n'est pas la structure classique d'un PDF...)
-        #if debut.startswith("%PDF-"):
+        #if debut.startswith(b"%PDF-"):
         #    return True
-        if debut.find("%PDF-", 1, 1024):
+        if debut.find(b"%PDF-", 1, 1024):
             return True
 
     def clean_origami (self, fichier):
@@ -384,7 +384,7 @@ class Filtre_PDF (Filtre.Filtre):
                 fichier.remplacer_copie_temp(chem_temp)
                 return self.resultat_nettoye(fichier)
                 #return Resultat.Resultat(Resultat.NETTOYE,
-                #    [self.nom + " : objets PDF actifs supprimés"], fichier)
+                #    [self.nom + " : objets PDF actifs supprimï¿½s"], fichier)
             else:
                 # pas de contenu actif
                 Journal.info2 (u"Aucun contenu PDF actif n'a ete trouve.")
@@ -399,8 +399,8 @@ class Filtre_PDF (Filtre.Filtre):
     def nettoyer (self, fichier):
         """
         analyse et modifie le fichier pour supprimer tout code
-        exécutable qu'il peut contenir, si cela est possible.
-        Retourne un code résultat suivant l'action effectuée.
+        exï¿½cutable qu'il peut contenir, si cela est possible.
+        Retourne un code rï¿½sultat suivant l'action effectuï¿½e.
         """
         if self.parametres["use_origami"].valeur == True:
             try:

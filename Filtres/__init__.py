@@ -149,7 +149,7 @@ def liste_filtres():
         fichier_module = fichier[:len]
         module = "Filtres." + fichier_module
         # on vérifie si le module a déjà été chargé
-        if __liste_filtres__.has_key(module) : continue
+        if __liste_filtres__ in module : continue
         # si le module n'a pas encore été chargé : on l'importe
         __liste_filtres__[module] = {}
         __import__(module)
@@ -164,26 +164,26 @@ def liste_filtres():
                     __liste_filtres__[module][module + "." + el] = {}
                     nom = extensions = version = date = ""
                     # charge le nom du filtre
-                    if sys.modules[module].__dict__[el].__dict__.has_key("nom") :
+                    if sys.modules[module].__dict__[el].__dict__ in "nom" :
                         __liste_filtres__[module][module + "." + el]["nom"] = \
                             sys.modules[module].__dict__[el].__dict__["nom"]
                     else:
                         __liste_filtres__[module][module + "." + el]["nom"] = nom
                     #on charge les extensions gérées par le filtre
-                    if sys.modules[module].__dict__[el].__dict__.has_key("extensions") :
+                    if sys.modules[module].__dict__[el].__dict__ in "extensions" :
                         __liste_filtres__[module][module + "." + el]["extensions"] = \
                             ', '.join(sys.modules[module].__dict__[el].__dict__["extensions"])
                     else:
                         __liste_filtres__[module][module + "." + el]["extensions"] = extensions
 
                     # on charge la version du filtre
-                    if sys.modules[module].__dict__[el].__dict__.has_key("version") :
+                    if sys.modules[module].__dict__[el].__dict__ in "version" :
                          __liste_filtres__[module][module + "." + el]["version"] = \
                              sys.modules[module].__dict__[el].__dict__["version"]
                     else:
                         __liste_filtres__[module][module + "." + el]["version"] = version
                     # on charge la date de mise à jour du filtre
-                    if sys.modules[module].__dict__[el].__dict__.has_key("date") :
+                    if sys.modules[module].__dict__[el].__dict__ in "date" :
                         __liste_filtres__[module][module + "." + el]["date"] = \
                             sys.modules[module].__dict__[el].__dict__["date"]
                     else:
@@ -251,7 +251,7 @@ def classes_filtres():
             modules_importes.append(nom_module)
             __import__(nom_module)
             # ensuite on parcourt les objets du module:
-            for nom_objet, objet in sys.modules[nom_module].__dict__.iteritems():
+            for nom_objet, objet in sys.modules[nom_module].__dict__.items():
                 # si l'objet commence par "Filtre_" et est une classe
                 if nom_objet.startswith("Filtre_") and inspect.isclass(objet):
                     # ...et si c'est une sous-classe de Filtre

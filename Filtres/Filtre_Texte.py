@@ -91,8 +91,8 @@ __version__ = "1.02"
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat
-
+import Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 
@@ -150,7 +150,7 @@ class Filtre_Texte (Filtre.Filtre):
         # on lit le fichier 1 octet par un octet
         c = f.read(1)
         # tant qu'on récupère 1 octet on n'est pas à la fin du fichier
-        while c != "":
+        while c != b"":
             # on récupère le code ASCII de l'octet
             code_ascii = ord(c)
             # on regarde si c est un caractère texte ASCII

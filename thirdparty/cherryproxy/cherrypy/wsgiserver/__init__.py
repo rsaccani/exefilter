@@ -79,7 +79,7 @@ number of requests and their responses, so we run a nested loop:
 
 import base64
 import os
-import Queue
+import queue as Queue
 import re
 quoted_slash = re.compile("(?i)%2F")
 import rfc822
@@ -87,16 +87,16 @@ import socket
 try:
     import cStringIO as StringIO
 except ImportError:
-    import StringIO
+    import io as StringIO
 
-_fileobject_uses_str_type = isinstance(socket._fileobject(None)._rbuf, basestring)
+_fileobject_uses_str_type = isinstance(socket._fileobject(None)._rbuf, str)
 
 import sys
 import threading
 import time
 import traceback
-from urllib import unquote
-from urlparse import urlparse
+from urllib.parse import unquote
+from urllib.parse import urlparse
 import warnings
 
 try:
@@ -401,7 +401,7 @@ class HTTPRequest(object):
         # then all the http headers
         try:
             self.read_headers()
-        except ValueError, ex:
+        except ValueError as ex:
             self.simple_response("400 Bad Request", repr(ex.args))
             return
         
@@ -592,7 +592,7 @@ class HTTPRequest(object):
         
         try:
             self.wfile.sendall("".join(buf))
-        except socket.error, x:
+        except socket.error as x:
             if x.args[0] not in socket_errors_to_ignore:
                 raise
     
@@ -609,7 +609,7 @@ class HTTPRequest(object):
         # exc_info tuple."
         if self.sent_headers:
             try:
-                raise exc_info[0], exc_info[1], exc_info[2]
+                raise exc_info[1].with_traceback(exc_info[2])
             finally:
                 exc_info = None
         
@@ -728,7 +728,7 @@ if not _fileobject_uses_str_type:
                 try:
                     bytes_sent = self.send(data)
                     data = data[bytes_sent:]
-                except socket.error, e:
+                except socket.error as e:
                     if e.args[0] not in socket_errors_nonblocking:
                         raise
 
@@ -745,7 +745,7 @@ if not _fileobject_uses_str_type:
             while True:
                 try:
                     return self._sock.recv(size)
-                except socket.error, e:
+                except socket.error as e:
                     if (e.args[0] not in socket_errors_nonblocking
                         and e.args[0] not in socket_error_eintr):
                         raise
@@ -906,7 +906,7 @@ else:
                 try:
                     bytes_sent = self.send(data)
                     data = data[bytes_sent:]
-                except socket.error, e:
+                except socket.error as e:
                     if e.args[0] not in socket_errors_nonblocking:
                         raise
 
@@ -923,7 +923,7 @@ else:
             while True:
                 try:
                     return self._sock.recv(size)
-                except socket.error, e:
+                except socket.error as e:
                     if (e.args[0] not in socket_errors_nonblocking
                         and e.args[0] not in socket_error_eintr):
                         raise
@@ -1065,7 +1065,7 @@ class SSL_fileobject(CP_fileobject):
                 time.sleep(self.ssl_retry)
             except SSL.WantWriteError:
                 time.sleep(self.ssl_retry)
-            except SSL.SysCallError, e:
+            except SSL.SysCallError as e:
                 if is_reader and e.args == (-1, 'Unexpected EOF'):
                     return ""
                 
@@ -1073,7 +1073,7 @@ class SSL_fileobject(CP_fileobject):
                 if is_reader and errnum in socket_errors_to_ignore:
                     return ""
                 raise socket.error(errnum)
-            except SSL.Error, e:
+            except SSL.Error as e:
                 if is_reader and e.args == (-1, 'Unexpected EOF'):
                     return ""
                 
@@ -1175,7 +1175,7 @@ class HTTPConnection(object):
                 if req.close_connection:
                     return
         
-        except socket.error, e:
+        except socket.error as e:
             errnum = e.args[0]
             if errnum == 'timed out':
                 if req and not req.sent_headers:
@@ -1187,7 +1187,7 @@ class HTTPConnection(object):
             return
         except (KeyboardInterrupt, SystemExit):
             raise
-        except FatalSSLAlert, e:
+        except FatalSSLAlert as e:
             # Close the connection.
             return
         except NoSSLError:
@@ -1198,7 +1198,7 @@ class HTTPConnection(object):
                     "The client sent a plain HTTP request, but "
                     "this server only speaks HTTPS on this port.")
                 self.linger = True
-        except Exception, e:
+        except Exception as e:
             if req and not req.sent_headers:
                 req.simple_response("500 Internal Server Error", format_exc())
     
@@ -1293,7 +1293,7 @@ class ThreadPool(object):
     
     def start(self):
         """Start the pool of threads."""
-        for i in xrange(self.min):
+        for i in range(self.min):
             self._threads.append(WorkerThread(self.server))
         for worker in self._threads:
             worker.setName("CP WSGIServer " + worker.getName())
@@ -1314,7 +1314,7 @@ class ThreadPool(object):
     
     def grow(self, amount):
         """Spawn new worker threads (not above self.max)."""
-        for i in xrange(amount):
+        for i in range(amount):
             if self.max > 0 and len(self._threads) >= self.max:
                 break
             worker = WorkerThread(self.server)
@@ -1332,7 +1332,7 @@ class ThreadPool(object):
                 amount -= 1
         
         if amount > 0:
-            for i in xrange(min(amount, len(self._threads) - self.min)):
+            for i in range(min(amount, len(self._threads) - self.min)):
                 # Put a number of shutdown requests on the queue equal
                 # to 'amount'. Once each of those is processed by a worker,
                 # that worker will terminate and be culled from our list
@@ -1392,13 +1392,13 @@ class SSLConnection:
               'sock_shutdown', 'get_peer_certificate', 'want_read',
               'want_write', 'set_connect_state', 'set_accept_state',
               'connect_ex', 'sendall', 'settimeout'):
-        exec """def %s(self, *args):
+        exec("""def %s(self, *args):
         self._lock.acquire()
         try:
             return self._ssl_conn.%s(*args)
         finally:
             self._lock.release()
-""" % (f, f)
+""" % (f, f))
 
 
 try:
@@ -1557,7 +1557,7 @@ class CherryPyWSGIServer(object):
         self._interrupt = None
         
         # Select the appropriate socket
-        if isinstance(self.bind_addr, basestring):
+        if isinstance(self.bind_addr, str):
             # AF_UNIX socket
             
             # So we can reuse the socket...
@@ -1565,7 +1565,7 @@ class CherryPyWSGIServer(object):
             except: pass
             
             # So everyone can access the socket...
-            try: os.chmod(self.bind_addr, 0777)
+            try: os.chmod(self.bind_addr, 0o777)
             except: pass
             
             info = [(socket.AF_UNIX, socket.SOCK_STREAM, 0, "", self.bind_addr)]
@@ -1586,15 +1586,14 @@ class CherryPyWSGIServer(object):
             af, socktype, proto, canonname, sa = res
             try:
                 self.bind(af, socktype, proto)
-            except socket.error, msg:
+            except socket.error as msg:
                 if self.socket:
                     self.socket.close()
                 self.socket = None
                 continue
             break
         if not self.socket:
-            raise socket.error, msg
-        
+            raise socket.error(msg)
         # Timeout so KeyboardInterrupt can be caught on Win32
         self.socket.settimeout(1)
         self.socket.listen(self.request_queue_size)
@@ -1632,7 +1631,7 @@ class CherryPyWSGIServer(object):
             
             # If listening on the IPV6 any address ('::' = IN6ADDR_ANY),
             # activate dual-stack. See http://www.cherrypy.org/ticket/871.
-            if (not isinstance(self.bind_addr, basestring)
+            if (not isinstance(self.bind_addr, str)
                 and self.bind_addr[0] == '::' and family == socket.AF_INET6):
                 try:
                     self.socket.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
@@ -1664,7 +1663,7 @@ class CherryPyWSGIServer(object):
             environ["ACTUAL_SERVER_PROTOCOL"] = self.protocol
             environ["SERVER_NAME"] = self.server_name
             
-            if isinstance(self.bind_addr, basestring):
+            if isinstance(self.bind_addr, str):
                 # AF_UNIX. This isn't really allowed by WSGI, which doesn't
                 # address unix domain sockets. But it's better than nothing.
                 environ["SERVER_PORT"] = ""
@@ -1682,7 +1681,7 @@ class CherryPyWSGIServer(object):
             # notice keyboard interrupts on Win32, which don't interrupt
             # accept() by default
             return
-        except socket.error, x:
+        except socket.error as x:
             if x.args[0] in socket_error_eintr:
                 # I *think* this is right. EINTR should occur when a signal
                 # is received during the accept() call; all docs say retry
@@ -1715,11 +1714,11 @@ class CherryPyWSGIServer(object):
         
         sock = getattr(self, "socket", None)
         if sock:
-            if not isinstance(self.bind_addr, basestring):
+            if not isinstance(self.bind_addr, str):
                 # Touch our own socket to make accept() return immediately.
                 try:
                     host, port = sock.getsockname()[:2]
-                except socket.error, x:
+                except socket.error as x:
                     if x.args[0] not in socket_errors_to_ignore:
                         raise
                 else:

@@ -614,10 +614,10 @@ def critical(msg, *args, **kwargs):
 #=== PROGRAMME PRINCIPAL (test) ===============================================
 
 if __name__ == "__main__":
-    print "-----------------------------"
-    print "TEST DU MODULE Journal.py:"
-    print "-----------------------------"
-    print ""
+    print("-----------------------------")
+    print("TEST DU MODULE Journal.py:")
+    print("-----------------------------")
+    print("")
     #mode_debug(True)
 ##    init_journal()
 ##    for niv in [
@@ -645,7 +645,7 @@ if __name__ == "__main__":
 ##    except:
 ##        exception("exception, évènement de niveau ERROR")
 
-    print 'tests using the new ExtendedLogger class:'
+    print('tests using the new ExtendedLogger class:')
     # required to import Politique, because of gettext...
     import ExeFilter
     # setup a default policy:
@@ -665,7 +665,7 @@ if __name__ == "__main__":
     log.important(u"évènement de niveau IMPORTANT")
     log.error(u"évènement de niveau ERROR")
     log.critical(u"évènement de niveau CRITICAL")
-    print "Je vais maintenant declencher une exception..."
+    print("Je vais maintenant declencher une exception...")
     try:
         a=1/0
     except:

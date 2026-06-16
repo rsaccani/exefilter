@@ -143,7 +143,7 @@ class Conteneur_Repertoire (Conteneur.Conteneur):
             rep_relatif_source, fichier, politique)
         self.type = _(u"Repertoire")
         self.taille_rep = 0
-        print self
+        print(self)
 
 
     def lister_fichiers (self):

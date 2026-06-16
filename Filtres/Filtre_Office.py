@@ -117,8 +117,8 @@ import thirdparty.RechercherRemplacer.RechercherRemplacer as RechercherRemplacer
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat, Parametres
-
+import Resultat, Parametres
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 # types de fichiers Office:
@@ -316,10 +316,10 @@ class _Filtre_Office (Filtre.Filtre):
         au format recherché, False sinon."""
         debut = fichier.lire_debut()
         # magic très simple sur 2 octets:
-        #if debut.startswith("\xD0\xCF"):
+        #if debut.startswith(b"\xD0\xCF"):
         # magic plus précis d'après code trouvé dans wvWare:
         # A VERIFIER: cela marche-t-il pour toutes les versions d'Office ?
-        if debut.startswith("\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1"):
+        if debut.startswith(b"\xD0\xCF\x11\xE0\xA1\xB1\x1A\xE1"):
             # le magic est OK, on lit alors la structure OLE:
             # copie temporaire
             self.copie_temp = str_lat1(fichier.copie_temp())
@@ -348,10 +348,10 @@ class _Filtre_Office (Filtre.Filtre):
         if self.parametres["detecter_ole_pkg"].valeur == True:
             # détection d'objet OLE Package: A AMELIORER
             # (éviter de lire tout le fichier en mémoire)
-            f = file(self.copie_temp, "rb")
+            f = open(self.copie_temp, "rb")
             buf = f.read().lower()
             f.close()
-            if 'package\x00' in buf or '\x00package' in buf:
+            if b'package\x00' in buf or b'\x00package' in buf:
                 return self.resultat_nettoyage_impossible(fichier,
                     _(u"Contient un objet OLE Package"))
         if self.parametres["supprimer_macros"].valeur == True:
@@ -426,7 +426,7 @@ class _Filtre_Office (Filtre.Filtre):
             Journal.debug (u"Le stream %s a ete supprime." % self.stream_macros)
             Journal.info2 (u"Des macros VBA ont ete trouvees et desactivees.")
             return self.resultat_nettoye(fichier)#, _(u"Macro(s) VBA supprimée(s)"))
-        except pythoncom.com_error, details:
+        except pythoncom.com_error as details:
             # exception specifique quand le stream n'existe pas
             if details[1] == 'STG_E_FILENOTFOUND':
                 # macros VBA non trouvees
@@ -519,10 +519,10 @@ class Filtre_Word (_Filtre_Office):
     # motif pour desactiver les macros:
     # regex du motif a rechercher (r pour raw string):
     # Pour Word, 'Macros' en Unicode:
-    regex_VBA = r'M\x00a\x00c\x00r\x00o\x00s'
+    regex_VBA = b'M\x00a\x00c\x00r\x00o\x00s'
     # chaine de remplacement: 'MacroX'
     # attention ici ce n'est pas une raw string, sinon les \x00 ne sont pas convertis
-    rempl_VBA = 'M\x00a\x00c\x00r\x00o\x00X'
+    rempl_VBA = b'M\x00a\x00c\x00r\x00o\x00X'
     motif_macros = RechercherRemplacer.Motif(regex=regex_VBA, case_sensitive=False,
                 remplacement=rempl_VBA)
 
@@ -574,10 +574,10 @@ class Filtre_Excel (_Filtre_Office):
     # motif pour desactiver les macros:
     # regex du motif a rechercher (r pour raw string):
     # Pour Excel, '_VBA_PROJECT_CUR' en Unicode:
-    regex_VBA = r'_\x00V\x00B\x00A\x00'
+    regex_VBA = b'_\x00V\x00B\x00A\x00'
     # chaine de remplacement: '_VBX'
     # attention ici ce n'est pas une raw string, sinon les \x00 ne sont pas convertis
-    rempl_VBA = '_\x00V\x00B\x00X\x00'
+    rempl_VBA = b'_\x00V\x00B\x00X\x00'
     motif_macros = RechercherRemplacer.Motif(regex=regex_VBA, case_sensitive=False,
                 remplacement=rempl_VBA)
 

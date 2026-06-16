@@ -171,11 +171,12 @@ def init_gettext():
         try:
             gt = gettext.translation("ExeFilter", locale_dir, languages)
             # puis on installe la fonction de traduction _():
-            gt.install(unicode=True)
+            gt.install()
         except:
             # en cas d'erreur, on doit quand meme definir _() comme une fonction
             # "builtin" qui renvoie la chaine inchangee:
-            __builtins__._ = lambda text: text
+            import builtins
+            builtins._ = lambda text: text
     else:
         # si la langue est 'fr', on n'utilise aucune traduction:
         gettext.NullTranslations().install()
@@ -192,17 +193,13 @@ init_gettext()
 import os, sys, time, socket, optparse, tempfile, os.path
 import threading
 
-# hack to change default encoding to Latin-1 instead of ASCII:
-reload(sys)
-sys.setdefaultencoding( "latin-1" )
-
 # modules spécifiques à Windows:
 if sys.platform == 'win32':
     try:
         import win32api , win32security
     except:
-        raise ImportError, "the pywin32 module is not installed: "\
-                           "see http://sourceforge.net/projects/pywin32"
+        raise ImportError("the pywin32 module is not installed: "
+                          "see http://sourceforge.net/projects/pywin32")
 
 # modules d'ExeFilter:
 from commun import *
@@ -493,7 +490,7 @@ def init_archivage(politique, taille_src):
     if taille_src >    politique.parametres['taille_archives'].valeur:
         msg = _(u"La taille des fichiers source est superieure a la taille du repertoire d'archivage.")
         Journal.error(msg)
-        raise RuntimeError, msg
+        raise RuntimeError(msg)
 
     # boucle pour effacer les sous-rép les plus anciens dans le cas où il n'y a pas assez
     # d'espace disque dans le rép archivage pour copier les fichiers source
@@ -523,7 +520,7 @@ def init_archivage(politique, taille_src):
             # s'il n'y a plus de sous-rép archive à effacer, on génère une exception
             msg = _(u"repertoire d'archivage deja vide => taille source trop grande")
             Journal.error(msg)
-            raise RuntimeError, msg
+            raise RuntimeError(msg)
 
 
 
@@ -621,7 +618,7 @@ def _transfert_not_threadsafe(liste_source, destination, type_transfert="entree"
     if pol != None:
         if isinstance(pol, Politique.Politique):
             p = pol
-        elif isinstance (pol,  [file, str, unicode, list]):
+        elif isinstance(pol, (str, bytes, list)):
             p = Politique.Politique(pol)
     # obsolete, to be removed?
     elif type_transfert in ("entree", "sortie"):
@@ -639,7 +636,7 @@ def _transfert_not_threadsafe(liste_source, destination, type_transfert="entree"
 
     # nom des fichiers log = nom de la machine + date et heure du transfert
     if logfile == 'auto':
-        print 'logfile=auto'
+        print('logfile=auto')
         # generate log filename automatically (one per session):
         nom_journal_secu = nom_commun + ".log"
         # set full path in logs folder:
@@ -649,7 +646,7 @@ def _transfert_not_threadsafe(liste_source, destination, type_transfert="entree"
             logs_folder.makedirs()
         path_logfile = (logs_folder / nom_journal_secu).abspath()
     elif logfile:
-        print 'logfile=%s' % logfile
+        print('logfile=%s' % logfile)
         # use provided log filename:
         nom_journal_secu = logfile
         # set full path directly:
@@ -743,7 +740,7 @@ def _transfert_not_threadsafe(liste_source, destination, type_transfert="entree"
     if taille_src >    p.parametres['taille_temp'].valeur:
         msg = "La taille des fichiers source est superieure a la taille du repertoire temporaire."
         Journal.error(msg)
-        raise RuntimeError, msg
+        raise RuntimeError(msg)
 
     # initialisation de l'archivage:
     if parametres['archive_after'].valeur:
@@ -797,7 +794,7 @@ def _transfert_not_threadsafe(liste_source, destination, type_transfert="entree"
     elif (blocked>0) and (clean+cleaned == 0):
         exitcode = p.parametres['exitcode_blocked'].valeur
     else:
-        raise ValueError, 'Summary values look wrong...'
+        raise ValueError('Summary values look wrong...')
     Journal.debug('Exit code: %d' % exitcode)
 
     Journal.fermer_journal()
@@ -919,12 +916,12 @@ def scan_string(data, filename=None, content_type=None, policy=None, logfile=Non
     elif content_type is not None:
         if content_type not in CT_to_ext:
             #TODO: here we should return a "blocked" result rather than an exception
-            raise ValueError, 'Content-type not allowed: "%s"' % content_type
+            raise ValueError('Content-type not allowed: "%s"' % content_type)
         ext = CT_to_ext[content_type]
         # use a temporary filename = temp.ext
         fname = 'temp'+ext
     else:
-        raise RuntimeError, 'Either filename or content-type is required'
+        raise RuntimeError('Either filename or content-type is required')
     # create a new temporary dir to store the file with its original filename
     tempdir = tempfilemgr.newTempDir()
     fpath = os.path.join(tempdir, fname)
@@ -963,12 +960,12 @@ def clean_string(data, filename=None, content_type=None, policy=None, logfile=No
     elif content_type is not None:
         if content_type not in CT_to_ext:
             #TODO: here we should return a "blocked" result rather than an exception
-            raise ValueError, 'Content-type not allowed: "%s"' % content_type
+            raise ValueError('Content-type not allowed: "%s"' % content_type)
         ext = CT_to_ext[content_type]
         # use a temporary filename = temp.ext
         fname = 'temp'+ext
     else:
-        raise RuntimeError, 'Either filename or content-type is required'
+        raise RuntimeError('Either filename or content-type is required')
     # create a new temporary dir to store the file with its original filename
     tempdir = tempfilemgr.newTempDir()
     fpath = os.path.join(tempdir, fname)
@@ -999,14 +996,11 @@ def clean_string(data, filename=None, content_type=None, policy=None, logfile=No
 if __name__ == '__main__':
     # si compilation py2exe, il faut fixer ici le codec par défaut, car il n'y
     # a pas de sitecustomize.py:
-    if hasattr(sys,"setdefaultencoding"):
-            sys.setdefaultencoding("iso-8859-1")
-
     # Banniere
-    print "-"*79
-    print "ExeFilter v%s - %s" % (XF_VERSION, XF_DATE)
-    print "-"*79
-    print ""
+    print("-"*79)
+    print("ExeFilter v%s - %s" % (XF_VERSION, XF_DATE))
+    print("-"*79)
+    print("")
 
     # on crée un objet optparse.OptionParser pour analyser la ligne de commande:
     op = optparse.OptionParser(usage =
@@ -1043,8 +1037,8 @@ if __name__ == '__main__':
         and options.export_html==''\
         and options.nouv_politique=='':
         op.print_help()
-        print ""
-        print 'Please specify files to be analyzed, and an optional destination.'
+        print("")
+        print('Please specify files to be analyzed, and an optional destination.')
 ##        print _("Il faut indiquer les fichiers/repertoires a nettoyer, ainsi qu'une destination.")
         sys.exit(parametres['exitcode_error'].valeur)
 
@@ -1068,13 +1062,13 @@ if __name__ == '__main__':
     # fichier INI:
     if options.nouv_politique != '':
         pol.ecrire_fichier(options.nouv_politique)
-        print _('Politique sauvee dans le fichier %s') % options.nouv_politique
+        print(_('Politique sauvee dans le fichier %s') % options.nouv_politique)
         sys.exit()
 
     # si l'option export est active on exporte la politique dans un fichier HTML:
     if options.export_html != '':
         pol.ecrire_html(options.export_html)
-        print _('Politique exportee dans le fichier %s') % options.export_html
+        print(_('Politique exportee dans le fichier %s') % options.export_html)
         sys.exit()
 
     # check force_extension option (-f):

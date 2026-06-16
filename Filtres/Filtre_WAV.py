@@ -80,8 +80,8 @@ __version__   = "1.01"
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat
-
+import Resultat
+from . import Filtre
 #=== CONSTANTES ===============================================================
 
 
@@ -125,7 +125,7 @@ class Filtre_WAV (Filtre.Filtre):
         """analyse le format du fichier, et retourne True s'il correspond
         au format recherché, False sinon."""
         debut = fichier.lire_debut()
-        if debut.startswith("\x52\x49\x46\x46") and debut[8:12]==("\x57\x41\x56\x45"):
+        if debut.startswith(b"\x52\x49\x46\x46") and debut[8:12]==(b"\x57\x41\x56\x45"):
                 return True
 
     def nettoyer (self, fichier):

@@ -642,7 +642,7 @@ def main(cproxy=CherryProxy, optionparser=None):
     logging.basicConfig(format='%(name)s-%(thread)05d: %(levelname)-8s %(message)s',
         level=log_level)
 
-    print __doc__
+    print(__doc__)
     proxy = cproxy(address=options.address, port=options.port,
         debug=debug, log_level=log_level, options=options,
         parent_proxy=options.proxy, log_file=options.log_file)

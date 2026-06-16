@@ -97,8 +97,8 @@ class ZipFile_PL(zipfile.ZipFile):
         zinfo = self.getinfo(name)
         # on vérifie si la taille du fichier décompressé est la même que celle du central directory
         if len(fichier) != zinfo.file_size:
-            raise zipfile.BadZipfile, \
-                'File size in directory (%d) and header (%d) differ.'\
-                % (zinfo.file_size, len(fichier))
+            raise zipfile.BadZipfile(
+                'File size in directory (%d) and header (%d) differ.'
+                % (zinfo.file_size, len(fichier)))
         return fichier
 
