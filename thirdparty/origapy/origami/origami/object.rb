@@ -19,13 +19,7 @@
 
 =end
 
-class Bignum #:nodoc:
-  def to_o
-    Origami::Integer.new(self)
-  end
-end
-
-class Fixnum #:nodoc:
+class ::Integer #:nodoc:
   def to_o
     Origami::Integer.new(self)
   end
@@ -140,9 +134,9 @@ module Origami
         writer = lambda { |value| self[field] = value }
         set = lambda { |value| self[field] = value; self }
         
-        send(:define_method, field.id2name, reader)
-        send(:define_method, field.id2name + "=", writer)
-        send(:define_method, "set" + field.id2name, set)  
+        send(:define_method, field.to_s, reader)
+        send(:define_method, field.to_s + "=", writer)
+        send(:define_method, "set" + field.to_s, set)  
       end
     
       #

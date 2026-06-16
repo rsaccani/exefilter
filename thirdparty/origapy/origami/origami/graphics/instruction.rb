@@ -31,7 +31,7 @@ module Origami
     attr_accessor :operands
 
     @@regexp = Regexp.new('([^ \\t\\r\\n\\0\\[\\]<>()%\\/]+)')
-    @insns = Hash.new(:operands => [], :proc => lambda{}, :callback => lambda{})
+    @insns = Hash.new({ :operands => [], :proc => lambda{}, :callback => lambda{} })
 
     def initialize(operator, *operands)
       @operator = operator

@@ -21,10 +21,10 @@ For more information, see ExeFilter_documentation_EN.pdf.
 -------------------------------------------------------------------------------
 REQUIREMENTS:
 
-- Python 2.5 or 2.6 (v3 is not supported yet)
+- Python 3.x
 - Pywin32 extensions on Windows
 - wxPython for the GUI
-- Ruby if you want to use the Origami engine for PDF analysis
+- Ruby 3.3 or later if you want to use the Origami engine for PDF analysis
 
 (unless you use the Portable ExeFilter version: see README_portable.txt)
 

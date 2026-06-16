@@ -11,8 +11,8 @@ origami website: http://www.security-labs.org/origami
 
 REQUIREMENTS:
 
-- Python v2.x
-- Ruby v1.8.x
+- Python 3.x
+- Ruby 3.3 or later
 
 
 INSTALLATION:

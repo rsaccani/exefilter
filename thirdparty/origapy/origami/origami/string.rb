@@ -19,12 +19,6 @@
 
 =end
 
-if RUBY_VERSION < '1.9'
-  class Fixnum
-    def ord; self; end
-  end
-end
-
 module Origami
 
   #
@@ -131,14 +125,9 @@ module Origami
     # Convert String object to an UTF8 encoded Ruby string.
     #
     def to_utf8
-      require 'iconv'
-
       infer_encoding
-      i = Iconv.new("UTF-8", "UTF16")
-        utf8str = i.iconv(self.encoding.to_utf16be(self.value))
-      i.close
-
-      utf8str
+      utf16be_bytes = self.encoding.to_utf16be(self.value)
+      utf16be_bytes.force_encoding('UTF-16BE').encode('UTF-8')
     end
 
     #
