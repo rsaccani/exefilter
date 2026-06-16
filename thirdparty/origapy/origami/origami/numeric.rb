@@ -94,10 +94,10 @@ module Origami
   #
   # Class representing an Integer Object.
   #
-  class Integer < DelegateClass(Bignum)
-    
+  class Integer < DelegateClass(::Integer)
+
     include Number
-    
+
     TOKENS = [ "(\\+|-)?[\\d]+[^.]?" ] #:nodoc:
 
     REGEXP_TOKEN = Regexp.new(TOKENS.first)
@@ -105,13 +105,13 @@ module Origami
     @@regexp = Regexp.new('\A' + WHITESPACES + "((\\+|-)?[\\d]+)")
 
     #
-    # Creates a new Integer from  a Ruby Fixnum / Bignum.
+    # Creates a new Integer from a Ruby Integer.
     # _i_:: The Integer value.
     #
     def initialize(i = 0)
-      
+
       unless i.is_a?(::Integer)
-        raise TypeError, "Expected type Fixnum or Bignum, received #{i.class}."
+        raise TypeError, "Expected type Integer, received #{i.class}."
       end
 
       super(i)

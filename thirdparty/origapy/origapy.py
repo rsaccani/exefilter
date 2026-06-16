@@ -130,8 +130,7 @@ class PDF_Cleaner (object):
         self.pdfclean.stdin.write(input_file + '\n')
         # write the output filename to pdfclean's stdin
         self.pdfclean.stdin.write(output_file + '\n')
-        # no need to flush here, seems unbuffered?
-        #self.pdfclean.stdin.flush()
+        self.pdfclean.stdin.flush()
         # result will be a list of lines:
         result = []
         # flag to detect errors
