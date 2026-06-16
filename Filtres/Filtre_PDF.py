@@ -113,7 +113,8 @@ import thirdparty.RechercherRemplacer.RechercherRemplacer as RechercherRemplacer
 
 # modules du projet:
 from commun import *
-import Filtre, Resultat, Parametres
+from . import Filtre
+import Resultat, Parametres
 
 # 3rd party modules:
 import thirdparty.origapy.origapy as origapy
