@@ -23,5 +23,5 @@ thirdparty/origapy/origami/scripts/antivir
 
 
 Requirements:
-- install Ruby interpreter if not already present
+- Ruby 3.3 or later (install if not already present)
 - make sure it is accessible from everywhere thanks to the PATH variable
